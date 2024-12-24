@@ -94,7 +94,9 @@ float impl_custom(float base, float exponent)
     exponent_original_2 -= 127;
 
     int new_sign = sign_1 != sign_2;
-    int new_exponent = 2 * exponent_original_1 * exponent_original_2;
+    uint64_t exponent_1 = 2 * exponent_original_1 * exponent_original_2;
+    uint64_t exponent_2 = (2 * exponent_original_1 * exponent_original_2 * fraction_original_2) >> 23;
+    uint64_t new_exponent = exponent_1 + exponent_2;
 
     return construct_float(new_sign, new_exponent + 127, fraction_original_1);
 }
@@ -188,7 +190,9 @@ int main(int argc, char const *argv[])
 
     //test();
 
-    print_float(impl_custom(3.0f, 2.0f));
+    print_float(2.0f);
+    print_float(3.0f);
+    print_float(impl_custom(4.0f, 4.0f));
 
     return 0;
 }

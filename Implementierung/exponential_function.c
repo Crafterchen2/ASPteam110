@@ -190,9 +190,9 @@ int main(int argc, char const *argv[])
 
     //test();
 
-    print_float(2.0f);
-    print_float(3.0f);
-    print_float(impl_custom(4.0f, 4.0f));
+    print_float(4.0f);
+    print_float(1.9f);
+    print_float(impl_custom(4.0f, 3.0f));
 
     return 0;
 }

@@ -1,5 +1,5 @@
 frame:
-	gcc -o frame.out frame.c
+	gcc -o frame frame.c
 
-frame_run:
-	frame.out
+run: frame
+	./frame

@@ -5,9 +5,10 @@
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <regex.h>
+#include <ctype.h>
 #include "frame.h"
+
+#include <math.h>
 
 #define PROG_PATH argv[0]
 
@@ -21,7 +22,7 @@
 
 #define ERR_IN_FILE 2
 #define ERR_OUT_FILE 3
-#define ERR_REGEX 4
+#define ERR_ARG_INVALID 4
 
 /**
  * The implementation to use.\n
@@ -63,14 +64,17 @@ FILE input;
  */
 FILE output;
 
+
+
 /**
  * Prints the help for this program.
- * @param progName The name of the program.
  * @param advanced If set to 0, hides advanced information and examples.
  */
-void printHelp(char* progName, char advanced) {
+void printHelp(const char advanced) {
+    char* progName = "frame";
     if (advanced) printf("Help Message\n------------\n");
     printf("Usage: %s [options] file\n", progName);
+    if (!advanced) return;
     printf("file | The image to be converted.\n");
     printf("Options:\n");
     printf("-h; --help           | Displays help and examples.\n");
@@ -81,31 +85,68 @@ void printHelp(char* progName, char advanced) {
     printf("--gamma <float>      | Overrides the default gamma value for the conversion. <float> must be 0, a positive number or infinity.\n");
 }
 
-void prepImpl(const unsigned int n) {
-    printf("Selecting implementation #%d\n", n);
-    implNum = n;
+/**
+ * Checks if the given string is a non-negative whole number.
+ * @param str The string to be checked.
+ * @return 0 if the check completes successfully and str is, indeed, a non-negative whole number.
+ * ERR_ARG_INVALID if the check fails.
+ */
+int checkForUInt(char* str) {
+    if (str == NULL) return ERR_ARG_INVALID;
+    for (char* c = str ; *c ; c++) {
+        if (isdigit(*c)) continue;
+        return ERR_ARG_INVALID;
+    }
+    return 0;
 }
 
-void prepBenchmark(const unsigned int n) {
-    printf("Benchmark %d times\n", n);
-    benchmark = n;
+/**
+ * Sets implNum to the desired value if the given string is valid.
+ * @param str The new value as a string.
+ * @return 0 on success.
+ */
+int prepImpl(char* str) {
+    if (checkForUInt(str)) return ERR_ARG_INVALID;
+    implNum = strtoul(str, 0L, 10); //not atoi because of errors
+    printf("Selecting implementation #%d\n", implNum);
+    return 0;
 }
 
-void prepOutFile(char* path) {
-    printf("Selecting output file at \"%s\"", path);
+/**
+ * Sets benchmark to the desired value if the given string is valid.
+ * @param str The new value as a string.
+ * @return 0 on success.
+ */
+int prepBenchmark(char* str) {
+    if (checkForUInt(str)) return ERR_ARG_INVALID;
+    benchmark = strtoul(str, 0L, 10);
+    printf("Benchmark %d times\n", benchmark);
+    return 0;
 }
 
-void prepGamma(float g) {
-    printf("Selecting gamma %d", g);
-    gammaValue = g;
+int prepOutFile(char* path) {
+    printf("Selecting output file at \"%s\"\n", path);
+    return 0;
 }
 
-void prepCoef(float a, float b, float c) {
-    printf("Selecting coefficients a = %d, b = %d and c = %d", a, b, c);
+int prepGamma(char* str) {
+    if (str == NULL) return ERR_ARG_INVALID;
+    float f = strtof(str, NULL);
+    if (f == NAN || f < 0) return ERR_ARG_INVALID;
+    gammaValue = f;
+    printf("Selecting gamma %f\n", gammaValue);
+    return 0;
+}
+
+int prepCoef(char* str) {
+    printf("coef: %s\n", str);
+    //printf("Selecting coefficients a = %d, b = %d and c = %d", a, b, c);
+    return 0;
 }
 
 int start(char* path) {
-    printf("Selecting input file at \"%s\"", path);
+    printf("Selecting input file at \"%s\"\n", path);
+    return 0;
 }
 
 /**
@@ -116,55 +157,52 @@ int start(char* path) {
  * 0 = No error.\n
  * 1 = Unknown error.\n
  * 2 = Invalid input file.\n
- * 3 = Invalid output file.\n
- * 4 = regex error.
+ * 3 = Invalid output file.
  */
 int main(const int argc, char* argv[]) {
+    if (argc < 2) {
+        printHelp(0);
+        exit(EXIT_FAILURE);
+    }
     //Origin of this is the example from man page getopt_long(3)
     while (1) {
         int option_index = 0;
         static struct option long_options[] = {
             {"coeffs",     required_argument, 0,  'c' },
             {"gamma",  required_argument,       0,  'g' },
-            {"help",  no_argument, 0,  'h' },
-            {0,         0,                 0,  0 }
+            {"help",  no_argument, 0,  'h' }
         };
 
         int c = getopt_long(argc, argv, "hc:g:V:o:B::", long_options, &option_index);
-        if (c == -1)
-            break;
+        if (c == -1) break;
+
+        int err;
 
         switch (c) {
-            case 0:
-                printf("option %s", long_options[option_index].name);
-            if (optarg)
-                printf(" with arg %s", optarg);
-            printf("\n");
-            break;
-
             case 'c':
-                prepCoef(optarg, optarg, optarg);
+                if (err = prepCoef(optarg)) exit(err);
             break;
 
             case 'g':
-                prepGamma(optarg);
+                if (err = prepGamma(optarg)) exit(err);
             break;
 
             case 'o':
-                prepOutFile(optarg);
+                if (err = prepOutFile(optarg)) exit(err);
             break;
 
             case 'V':
-                prepImpl(optarg);
+                if (err = prepImpl(optarg)) exit(err);
             break;
 
             case 'B':
-                prepBenchmark(optarg);
+                if (err = prepBenchmark(optarg)) exit(err);
             break;
 
             case 'h':
             case '?':
-                printHelp("frame", 1);
+                printHelp(1);
+                exit(EXIT_SUCCESS);
             break;
 
             default:
@@ -173,10 +211,22 @@ int main(const int argc, char* argv[]) {
     }
 
     if (optind < argc) {
-        return start(argv[optind]);
+        if (optind == argc - 1) {
+            printf("input file: %s\n", argv[optind]);
+        } else {
+            printHelp(0);
+            exit(EXIT_FAILURE);
+        }
+
+        printf("non-option ARGV-elements: ");
+        while (optind < argc)
+            printf("{(%d, %d) %s} ", optind, argc, argv[optind++]);
+        printf("\n");
+        //return start(argv[optind]);
+    } else {
+        printHelp(0);
+        exit(EXIT_FAILURE);
     }
-
-
 
     exit(EXIT_FAILURE);
 }

@@ -1,12 +1,12 @@
 //
 // Created by Benjamin Decker on 12/27/24.
 //
-#include <unistd.h>
+#include "frame.h"
+#include <ctype.h>
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <ctype.h>
-#include "frame.h"
+#include <unistd.h>
 
 #include <math.h>
 
@@ -27,7 +27,7 @@
 /**
  * The implementation to use.\n
  * 0 = Main implementation (default if omitted)\n
- * n = Run implementation nr n (-V n)
+ * n = Run implementation #n (-V n)
  */
 unsigned int implNum = 0;
 
@@ -40,9 +40,8 @@ unsigned int implNum = 0;
 unsigned int benchmark = 0;
 
 /**
- * The gamma value to use. Valid values are gamma >= 0 and +inf. NaN is invalid.\n
- * 0.0f = (default if omitted)\n
- * n = (when --gamma n)
+ * The gamma value to use. Valid values are gamma >= 0 and +inf. NaN is
+ * invalid.\n 0.0f = (default if omitted)\n n = (when --gamma n)
  */
 float gammaValue = 0.0f;
 
@@ -60,173 +59,224 @@ FILE input;
 
 /**
  * The output file.
- * When this is set, then we must write in this file and never to the input file.
+ * When this is set, then we must write in this file and never to the input
+ * file.
  */
 FILE output;
-
-
 
 /**
  * Prints the help for this program.
  * @param advanced If set to 0, hides advanced information and examples.
  */
 void printHelp(const char advanced) {
-    char* progName = "frame";
-    if (advanced) printf("Help Message\n------------\n");
-    printf("Usage: %s [options] file\n", progName);
-    if (!advanced) return;
-    printf("file | The image to be converted.\n");
-    printf("Options:\n");
-    printf("-h; --help           | Displays help and examples.\n");
-    printf("-o <file>            | The output file location. When this is given, the input file will not be altered.\n");
-    printf("-V <number>          | Chooses which implementation should be used where <number> is 0 or a positive integer. Default is 0.\n");
-    printf("-B[<number>]         | Enables benchmarking mode. <number> defines the amount of repetitions and can be omitted, defaulting to 1.\n");
-    printf("--coeffs <a>,<b>,<c> | Overrides the default coefficients for the conversion. <a>, <b> and <c> are all floating point numbers.\n");
-    printf("--gamma <float>      | Overrides the default gamma value for the conversion. <float> must be 0, a positive number or infinity.\n");
+  char *progName = "frame";
+  if (advanced)
+    printf("Help Message\n------------\n");
+  printf("Usage: %s [options] file\n", progName);
+  if (!advanced)
+    return;
+  printf("file | The image to be converted.\n");
+  printf("Options:\n");
+  printf("-h; --help           | Displays help and examples.\n");
+  printf("-o <file>            | The output file location. When this is given, "
+         "the input file will not be altered.\n");
+  printf("-V <number>          | Chooses which implementation should be used "
+         "where <number> is 0 or a positive integer. Default is 0.\n");
+  printf("-B[<number>]         | Enables benchmarking mode. <number> defines "
+         "the amount of repetitions and can be omitted, defaulting to 1.\n");
+  printf("--coeffs <a>,<b>,<c> | Overrides the default coefficients for the "
+         "conversion. <a>, <b> and <c> are all floating point numbers.\n");
+  printf("--gamma <float>      | Overrides the default gamma value for the "
+         "conversion. <float> must be 0, a positive number or infinity.\n");
 }
 
 /**
  * Checks if the given string is a non-negative whole number.
  * @param str The string to be checked.
- * @return 0 if the check completes successfully and str is, indeed, a non-negative whole number.
- * ERR_ARG_INVALID if the check fails.
+ * @return 0 if the check completes successfully and str is, indeed, a
+ * non-negative whole number. ERR_ARG_INVALID if the check fails.
  */
-int checkForUInt(char* str) {
-    if (str == NULL) return ERR_ARG_INVALID;
-    for (char* c = str ; *c ; c++) {
-        if (isdigit(*c)) continue;
-        return ERR_ARG_INVALID;
-    }
-    return 0;
+int checkForUInt(char *str) {
+  if (str == NULL)
+    return ERR_ARG_INVALID;
+  for (char *c = str; *c; c++) {
+    if (isdigit(*c))
+      continue;
+    return ERR_ARG_INVALID;
+  }
+  return 0;
 }
 
 /**
  * Sets implNum to the desired value if the given string is valid.
  * @param str The new value as a string.
- * @return 0 on success.
+ * @return 0 on success.\n
+ * ERR_ARG_INVALID if str is not a valid value.
  */
-int prepImpl(char* str) {
-    if (checkForUInt(str)) return ERR_ARG_INVALID;
-    implNum = strtoul(str, 0L, 10); //not atoi because of errors
-    printf("Selecting implementation #%d\n", implNum);
-    return 0;
+
+int prepImpl(char *str) {
+  if (checkForUInt(str))
+    return ERR_ARG_INVALID;
+  implNum = strtoul(str, 0L, 10); // not atoi because of errors
+  printf("Selecting implementation #%d\n", implNum);
+  return 0;
 }
 
 /**
  * Sets benchmark to the desired value if the given string is valid.
  * @param str The new value as a string.
- * @return 0 on success.
+ * @return 0 on success.\n
+ * ERR_ARG_INVALID if str is not a valid value.
  */
-int prepBenchmark(char* str) {
-    if (checkForUInt(str)) return ERR_ARG_INVALID;
-    benchmark = strtoul(str, 0L, 10);
-    printf("Benchmark %d times\n", benchmark);
-    return 0;
+int prepBenchmark(char *str) {
+  if (checkForUInt(str))
+    return ERR_ARG_INVALID;
+  benchmark = strtoul(str, 0L, 10);
+  printf("Benchmark %d times\n", benchmark);
+  return 0;
 }
 
-int prepOutFile(char* path) {
-    printf("Selecting output file at \"%s\"\n", path);
-    return 0;
+/**
+ * Sets the output file to the desired value if the given value is valid.
+ * @param path The path to the output file as a string.
+ * @return 0 on success.\n
+ * ERR_ARG_INVALID if path is not an actual path pointing to a file.
+ * ERR_OUT_FILE if the path is valid but the selected file can't be used
+ * (example: the file is read-only.)
+ * */
+int prepOutFile(char *path) {
+  printf("Selecting output file at \"%s\"\n", path);
+  return 0;
 }
 
-int prepGamma(char* str) {
-    if (str == NULL) return ERR_ARG_INVALID;
-    float f = strtof(str, NULL);
-    if (f == NAN || f < 0) return ERR_ARG_INVALID;
-    gammaValue = f;
-    printf("Selecting gamma %f\n", gammaValue);
-    return 0;
+/**
+ * Sets the gamma value to the desired value if the given value is valid.
+ * @param str The new value as a string.
+ * @return 0 on success.\n
+ * ERR_ARG_INVALID if str is not a valid value.
+ * */
+int prepGamma(char *str) {
+  if (str == NULL)
+    return ERR_ARG_INVALID;
+  float f = strtof(str, NULL);
+  if (f == NAN || f < 0)
+    return ERR_ARG_INVALID;
+  gammaValue = f;
+  printf("Selecting gamma %f\n", gammaValue);
+  return 0;
 }
 
-int prepCoef(char* str) {
-    printf("coef: %s\n", str);
-    //printf("Selecting coefficients a = %d, b = %d and c = %d", a, b, c);
-    return 0;
+/**
+ * Sets the coefficients to the desired values if the given values are all
+ * valid.
+ * @param str All three values as one string, formatted as "%f,%f,%f".
+ * @return 0 on success.\n
+ * ERR_ARG_INVALID if str is not a valid value.
+ * */
+int prepCoef(char *str) {
+  printf("coef: %s\n", str);
+  // printf("Selecting coefficients a = %d, b = %d and c = %d", a, b, c);
+  return 0;
 }
 
-int start(char* path) {
-    printf("Selecting input file at \"%s\"\n", path);
-    return 0;
+/**
+ * Starts the chosen implementation with all configured parameters.
+ * @param path The path to the input file as a string. The file pointed to may
+ * only be read-only, if a valid output file is set.
+ * @return 0 on success and the image is now in greyscale.\n
+ * ERR_ARG_INVALID if path is not an actual path pointing to a file.
+ * ERR_IN_FILE if we can't read the file or (if the output file is not set)
+ * can't write to the file. ERR_OUT_FILE if can't write to the designated output
+ * file.
+ * */
+int start(char *path) {
+  printf("Selecting input file at \"%s\"\n", path);
+  return 0;
 }
 
 /**
  * The main function.
  * @param argc Argument count.
  * @param argv The arguments. The first entry is always our program path.
- * @return An exit code.\n
- * 0 = No error.\n
- * 1 = Unknown error.\n
- * 2 = Invalid input file.\n
- * 3 = Invalid output file.
+ * @return 0 on success.\n
+ * EXIT_FAILURE if an unknown error occured.\n
+ * ERR_OUT_FILE if an issue occured related to the output file.\n
+ * ERR_IN_FILE if an issue occured related to the input file.
  */
-int main(const int argc, char* argv[]) {
-    if (argc < 2) {
-        printHelp(0);
-        exit(EXIT_FAILURE);
-    }
-    //Origin of this is the example from man page getopt_long(3)
-    while (1) {
-        int option_index = 0;
-        static struct option long_options[] = {
-            {"coeffs",     required_argument, 0,  'c' },
-            {"gamma",  required_argument,       0,  'g' },
-            {"help",  no_argument, 0,  'h' }
-        };
-
-        int c = getopt_long(argc, argv, "hc:g:V:o:B::", long_options, &option_index);
-        if (c == -1) break;
-
-        int err;
-
-        switch (c) {
-            case 'c':
-                if (err = prepCoef(optarg)) exit(err);
-            break;
-
-            case 'g':
-                if (err = prepGamma(optarg)) exit(err);
-            break;
-
-            case 'o':
-                if (err = prepOutFile(optarg)) exit(err);
-            break;
-
-            case 'V':
-                if (err = prepImpl(optarg)) exit(err);
-            break;
-
-            case 'B':
-                if (err = prepBenchmark(optarg)) exit(err);
-            break;
-
-            case 'h':
-            case '?':
-                printHelp(1);
-                exit(EXIT_SUCCESS);
-            break;
-
-            default:
-                printf("?? getopt returned character code 0%o ??\n", c);
-        }
-    }
-
-    if (optind < argc) {
-        if (optind == argc - 1) {
-            printf("input file: %s\n", argv[optind]);
-        } else {
-            printHelp(0);
-            exit(EXIT_FAILURE);
-        }
-
-        printf("non-option ARGV-elements: ");
-        while (optind < argc)
-            printf("{(%d, %d) %s} ", optind, argc, argv[optind++]);
-        printf("\n");
-        //return start(argv[optind]);
-    } else {
-        printHelp(0);
-        exit(EXIT_FAILURE);
-    }
-
+int main(const int argc, char *argv[]) {
+  if (argc < 2) {
+    printHelp(0);
     exit(EXIT_FAILURE);
+  }
+  // Origin of this is the example from man page getopt_long(3)
+  while (1) {
+    int option_index = 0;
+    static struct option long_options[] = {
+        {"coeffs", required_argument, 0, 'c'},
+        {"gamma", required_argument, 0, 'g'},
+        {"help", no_argument, 0, 'h'}};
+
+    int c =
+        getopt_long(argc, argv, "hc:g:V:o:B::", long_options, &option_index);
+    if (c == -1)
+      break;
+
+    int err;
+    // using assignment as condition is intended here for exiting.
+    switch (c) {
+    case 'c':
+      if (err = prepCoef(optarg))
+        exit(err);
+      break;
+
+    case 'g':
+      if (err = prepGamma(optarg))
+        exit(err);
+      break;
+
+    case 'o':
+      if (err = prepOutFile(optarg))
+        exit(err);
+      break;
+
+    case 'V':
+      if (err = prepImpl(optarg))
+        exit(err);
+      break;
+
+    case 'B':
+      if (err = prepBenchmark(optarg))
+        exit(err);
+      break;
+
+    case 'h':
+    case '?':
+      printHelp(1);
+      exit(EXIT_SUCCESS);
+      break;
+
+    default:
+      printf("?? getopt returned character code 0%o ??\n", c);
+    }
+  }
+
+  if (optind < argc) {
+    if (optind == argc - 1) {
+      printf("input file: %s\n", argv[optind]);
+    } else {
+      printHelp(0);
+      exit(EXIT_FAILURE);
+    }
+
+    printf("non-option ARGV-elements: ");
+    while (optind < argc)
+      printf("{(%d, %d) %s} ", optind, argc, argv[optind++]);
+    printf("\n");
+    // return start(argv[optind]);
+  } else {
+    printHelp(0);
+    exit(EXIT_FAILURE);
+  }
+
+  exit(EXIT_FAILURE);
 }

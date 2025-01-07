@@ -2,14 +2,12 @@
 // Created by Benjamin Decker on 12/27/24.
 //
 #include "frame.h"
-// #include <cstring>
 #include <ctype.h>
 #include <getopt.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-
-#include <math.h>
 
 #define PROG_PATH argv[0]
 
@@ -56,14 +54,21 @@ struct coeffs coeffs = {0.0f, 0.0f, 0.0f};
  * The input file.
  * When the output file is not set, then we must not alter this file.
  */
-FILE input;
+FILE *input;
 
 /**
  * The output file.
  * When this is set, then we must write in this file and never to the input
  * file.
  */
-FILE output;
+FILE *output;
+
+/**
+ * Points to which file we should write. this is either &input or &output.
+ */
+FILE **writeTo;
+
+// We don't need a readFrom pointer, because this would always point to input.
 
 /**
  * Prints the help for this program.
@@ -151,6 +156,9 @@ int prepBenchmark(char *str) {
  * (example: the file is read-only.)
  * */
 int prepOutFile(char *path) {
+  output = fopen(path, "w");
+  if (output == NULL)
+    return ERR_ARG_INVALID;
   printf("Selecting output file at \"%s\"\n", path);
   return 0;
 }
@@ -203,6 +211,8 @@ int prepCoef(char *str) {
  * file.
  * */
 int start(char *path) {
+  input = fopen(path, (output == NULL) ? "w" : "r");
+  writeTo = (output == NULL) ? &input : &output;
   printf("Selecting input file at \"%s\"\n", path);
   return 0;
 }

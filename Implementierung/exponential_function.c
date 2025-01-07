@@ -3,6 +3,257 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+typedef struct {
+    uint64_t very_high_bits;
+    uint64_t high_bits;
+    uint64_t middle_bits;
+    uint64_t low_bits;
+    uint64_t very_low_bits;
+} fixed_point_float_representation;
+
+void right_shift_fixed_point_float(fixed_point_float_representation* fixed_point_float)
+{
+    unsigned char need_high_add = 0;
+    unsigned char need_middle_add = 0;
+    unsigned char need_low_add = 0;
+    unsigned char need_very_low_add = 0;
+    
+    if((fixed_point_float->very_high_bits & 1) == 1)
+        need_high_add = 1;
+    fixed_point_float->very_high_bits = fixed_point_float->very_high_bits >> 1;
+
+    if((fixed_point_float->high_bits & 1) == 1)
+        need_middle_add = 1;
+    fixed_point_float->high_bits = fixed_point_float->high_bits >> 1;
+
+    if((fixed_point_float->middle_bits & 1) == 1)
+        need_low_add = 1;
+    fixed_point_float->middle_bits = fixed_point_float->middle_bits >> 1;
+
+    if((fixed_point_float->low_bits & 1) == 1)
+        need_very_low_add = 1;
+    fixed_point_float->low_bits = fixed_point_float->low_bits >> 1;
+
+    if((fixed_point_float->very_low_bits & 1) == 1)
+        printf("Bits shifted Right out of Float!\n");
+    fixed_point_float->very_low_bits = fixed_point_float->very_low_bits >> 1;
+
+    if(need_high_add)
+        fixed_point_float->high_bits |= 0x8000000000000000;
+    if(need_middle_add)
+        fixed_point_float->middle_bits |= 0x8000000000000000;
+    if(need_low_add)
+        fixed_point_float->low_bits |= 0x8000000000000000;
+    if(need_very_low_add)
+        fixed_point_float->very_low_bits |= 0x8000000000000000;
+}
+
+void left_shift_fixed_point_float(fixed_point_float_representation* fixed_point_float)
+{
+    unsigned char need_very_high_add = 0;
+    unsigned char need_high_add = 0;
+    unsigned char need_middle_add = 0;
+    unsigned char need_low_add = 0;
+    
+    
+    if((fixed_point_float->very_high_bits & 0x8000000000000000) == 0x8000000000000000)
+        printf("Bits shifted Left out of Float!\n");
+    fixed_point_float->very_high_bits = fixed_point_float->very_high_bits << 1;
+
+    if((fixed_point_float->high_bits & 0x8000000000000000) == 0x8000000000000000)
+        need_very_high_add = 1;
+    fixed_point_float->high_bits = fixed_point_float->high_bits << 1;
+
+    if((fixed_point_float->middle_bits & 0x8000000000000000) == 0x8000000000000000)
+        need_high_add = 1;
+    fixed_point_float->middle_bits = fixed_point_float->middle_bits << 1;
+
+    if((fixed_point_float->low_bits & 0x8000000000000000) == 0x8000000000000000)
+        need_middle_add = 1;
+    fixed_point_float->low_bits = fixed_point_float->low_bits << 1;
+
+    if((fixed_point_float->very_low_bits & 0x8000000000000000) == 0x8000000000000000)
+        need_low_add = 1;
+    fixed_point_float->very_low_bits = fixed_point_float->very_low_bits << 1;
+
+    if(need_very_high_add)
+        fixed_point_float->very_high_bits |= 1;
+    if(need_high_add)
+        fixed_point_float->high_bits |= 1;
+    if(need_middle_add)
+        fixed_point_float->middle_bits |= 1;
+    if(need_low_add)
+        fixed_point_float->low_bits |= 1;
+}
+
+fixed_point_float_representation* copy_fixed_point_float(fixed_point_float_representation* fixed_point_float_to_copy)
+{
+    fixed_point_float_representation *fixed_point_float = malloc(sizeof(fixed_point_float_representation));
+    fixed_point_float->very_high_bits = fixed_point_float_to_copy->very_high_bits;
+    fixed_point_float->high_bits = fixed_point_float_to_copy->high_bits;
+    fixed_point_float->middle_bits = fixed_point_float_to_copy->middle_bits;
+    fixed_point_float->low_bits = fixed_point_float_to_copy->low_bits;
+    fixed_point_float->very_low_bits = fixed_point_float_to_copy->very_low_bits;
+
+    return fixed_point_float;
+}
+
+fixed_point_float_representation* left_shift_fixed_point_float_copy(fixed_point_float_representation* fixed_point_float, int times)
+{
+    fixed_point_float_representation *copy = copy_fixed_point_float(fixed_point_float);
+    for(int i = 0;i<times;i++)
+        left_shift_fixed_point_float(copy);
+    return copy;    
+}
+
+fixed_point_float_representation* right_shift_fixed_point_float_copy(fixed_point_float_representation* fixed_point_float, int times)
+{
+    fixed_point_float_representation *copy = copy_fixed_point_float(fixed_point_float);
+    for(int i = 0;i<times;i++)
+        right_shift_fixed_point_float(copy);
+    return copy;    
+}
+
+void fixed_point_float_plus(fixed_point_float_representation *first, fixed_point_float_representation *second)
+{
+    unsigned char carry = 0;
+
+    uint64_t temp = first->very_low_bits;
+    first->very_low_bits += second->very_low_bits;
+    if(first->very_low_bits < temp)
+        carry = 1;
+    else
+        carry = 0;    
+
+    temp = first->low_bits;
+    first->low_bits += second->low_bits + carry;
+    if(first->low_bits < temp)
+        carry = 1;
+    else
+        carry = 0;
+
+    temp = first->middle_bits;
+    first->middle_bits += second->middle_bits + carry;
+    if(first->middle_bits < temp)
+        carry = 1;
+    else
+        carry = 0;
+
+    temp = first->high_bits;
+    first->high_bits += second->high_bits + carry;
+    if(first->high_bits < temp)
+        carry = 1;
+    else
+        carry = 0;    
+
+    temp = first->very_high_bits;
+    first->very_high_bits += second->very_high_bits + carry;
+}
+
+void fixed_point_float_minus(fixed_point_float_representation *first, fixed_point_float_representation *second)
+{
+    unsigned char carry = 0;
+
+    uint64_t temp = first->very_low_bits;
+    first->very_low_bits -= second->very_low_bits;
+    if(first->very_low_bits > temp)
+        carry = 1;
+    else
+        carry = 0;    
+
+    temp = first->low_bits;
+    first->low_bits -= second->low_bits - carry;
+    if(first->low_bits > temp)
+        carry = 1;
+    else
+        carry = 0;
+
+    temp = first->middle_bits;
+    first->middle_bits -= second->middle_bits - carry;
+    if(first->middle_bits > temp)
+        carry = 1;
+    else
+        carry = 0;
+
+    temp = first->high_bits;
+    first->high_bits -= second->high_bits - carry;
+    if(first->high_bits > temp)
+        carry = 1;
+    else
+        carry = 0;    
+
+    temp = first->very_high_bits;
+    first->very_high_bits -= second->very_high_bits - carry;
+}
+
+fixed_point_float_representation* fixed_point_float_times(fixed_point_float_representation *first, fixed_point_float_representation *second)
+{
+    fixed_point_float_representation *result = malloc(sizeof(fixed_point_float_representation));
+    result->very_high_bits = 0;
+    result->high_bits = 0;
+    result->middle_bits = 0;
+    result->low_bits = 0;
+    result->very_low_bits = 0;
+
+    for(int i = 0;i<32;i++)
+    {
+        if(((second->middle_bits >> (i + 32)) & 1) == 1)
+        {
+            fixed_point_float_representation* copy = left_shift_fixed_point_float_copy(first, i);
+            fixed_point_float_plus(result, copy);
+            free(copy);
+        }
+    }
+    for(int i = 0;i<64;i++)
+    {
+        if(((second->high_bits >> i) & 1) == 1)
+        {
+            fixed_point_float_representation* copy = left_shift_fixed_point_float_copy(first, i + 32);
+            fixed_point_float_plus(result, copy);
+            free(copy);
+        }
+    }
+    for(int i = 0;i<64;i++)
+    {
+        if(((second->very_high_bits >> i) & 1) == 1)
+        {
+            fixed_point_float_representation* copy = left_shift_fixed_point_float_copy(first, i + 96);
+            fixed_point_float_plus(result, copy);
+            free(copy);
+        }
+    }
+
+    for(int i = 0;i<32;i++)
+    {
+        if(((second->middle_bits >> (31-i)) & 1) == 1)
+        {
+            fixed_point_float_representation* copy = right_shift_fixed_point_float_copy(first, i + 1);
+            fixed_point_float_plus(result, copy);
+            free(copy);
+        }
+    }
+    for(int i = 0;i<64;i++)
+    {
+        if(((second->low_bits >> (63-i)) & 1) == 1)
+        {
+            fixed_point_float_representation* copy = right_shift_fixed_point_float_copy(first, i + 1 + 32);
+            fixed_point_float_plus(result, copy);
+            free(copy);
+        }
+    }
+    for(int i = 0;i<64;i++)
+    {
+        if(((second->very_low_bits >> (63-i)) & 1) == 1)
+        {
+            fixed_point_float_representation* copy = right_shift_fixed_point_float_copy(first, i + 1 + 96);
+            fixed_point_float_plus(result, copy);
+            free(copy);
+        }
+    }
+
+    return result;
+}
+
 // !!!!! float can be infinity !!!!!!
 
 float int_as_float(unsigned int i)
@@ -40,6 +291,301 @@ void print_float(float f)
     deconstruct_float(f, &sign, &exponent, &fraction);
 
     printf("%f:\n\tSign: %d\n\tExponent: %d\n\tFraction: %d\n", f, sign, exponent, fraction);
+}
+
+unsigned char need_left_shift(fixed_point_float_representation* fixed_point_float)
+{
+    return (fixed_point_float->very_high_bits == 0) && (fixed_point_float->high_bits == 0) && ((fixed_point_float->middle_bits & 0xFFFFFFFF00000000) == 0);
+}
+
+unsigned char need_right_shift(fixed_point_float_representation* fixed_point_float)
+{
+    return (fixed_point_float->very_high_bits != 0) || (fixed_point_float->high_bits != 0) || ((fixed_point_float->middle_bits & 0xFFFFFFFE00000000) != 0);
+}
+
+float convert_to_normal_float(fixed_point_float_representation* fixed_point_float)
+{
+    fixed_point_float_representation *copy = copy_fixed_point_float(fixed_point_float);
+    int shifts = 0;
+
+    //printf("%lld\n", copy->very_low_bits);
+
+    while(need_left_shift(copy))
+    {
+        //printf("Left Shift\n");
+        shifts--;
+        left_shift_fixed_point_float(copy);
+    }
+
+    while(need_right_shift(copy))
+    {
+        //printf("Right Shift\n");
+        shifts++;
+        right_shift_fixed_point_float(copy);
+    }
+
+    float result = construct_float(0, shifts + 127, (copy->middle_bits >> 9) & 0x7FFFFF);
+    free(copy);
+    return result;
+}
+
+fixed_point_float_representation* convert_to_fixed_point(float f)
+{
+    fixed_point_float_representation *fixed_point_float = malloc(sizeof(fixed_point_float_representation));
+    fixed_point_float->very_high_bits = 0;
+    fixed_point_float->high_bits = 0;
+    fixed_point_float->middle_bits = 0;
+    fixed_point_float->low_bits = 0;
+    fixed_point_float->very_low_bits = 0;
+
+    unsigned int sign = 0;
+    int exponent_original = 0;
+    int fraction_original = 0;
+
+    deconstruct_float(f, &sign, &exponent_original, &fraction_original);
+    exponent_original -= 127;
+
+    fixed_point_float->middle_bits = ((uint64_t) 1) << 32;
+    fixed_point_float->middle_bits += (((unsigned long long)fraction_original) << 9);
+    //printf("%lld\n", fixed_point_float->middle_bits);
+    for(int i = 0;i<exponent_original;i++)
+    {
+        left_shift_fixed_point_float(fixed_point_float);
+    }
+    for(int i = 0;i>exponent_original;i--)
+    {
+        right_shift_fixed_point_float(fixed_point_float);
+    }
+
+    return fixed_point_float;
+}
+
+void print_fixed_point_float(fixed_point_float_representation *fixed_point_float)
+{
+    float result = convert_to_normal_float(fixed_point_float);
+
+    //printf("%f\n", result);
+    print_float(result);
+}
+
+float impl_custom_power_of_negative_one(float base)
+{
+    //fixed_point_float_representation *fixed_point_float_base = convert_to_fixed_point(base);
+
+    return 1.0f/base;
+}
+
+float impl_custom_power_of_two_2(float base)
+{
+    fixed_point_float_representation *fixed_point_float_base = convert_to_fixed_point(base);
+
+    fixed_point_float_representation *result = fixed_point_float_times(fixed_point_float_base, fixed_point_float_base);
+    
+    float result_float = convert_to_normal_float(result);
+
+    free(fixed_point_float_base);
+    free(result);
+
+    return result_float;
+}
+
+float impl_custom_sqrt_above_one(float base)
+{
+    fixed_point_float_representation *fixed_point_float_target = convert_to_fixed_point(base);
+
+    fixed_point_float_representation *top_ceiling = convert_to_fixed_point(2.0f);
+    fixed_point_float_representation *low_ceiling = convert_to_fixed_point(1.0f);
+
+    fixed_point_float_representation *current_result = fixed_point_float_times(top_ceiling, top_ceiling);
+    while(convert_to_normal_float(current_result) < base)
+    {
+        free(current_result);
+        free(top_ceiling);
+
+        left_shift_fixed_point_float(low_ceiling);
+        top_ceiling = left_shift_fixed_point_float_copy(low_ceiling, 1);
+        current_result = fixed_point_float_times(top_ceiling, top_ceiling);
+    }
+
+    for(int i = 0;i<100;i++)
+    {        
+        //if(convert_to_normal_float(low_ceiling) == convert_to_normal_float(top_ceiling))
+        //{
+        //    float solution = convert_to_normal_float(low_ceiling);
+            
+        //    free(two);
+        //    free(current_result);
+        //    free(low_ceiling);
+        //    free(top_ceiling);
+        //    free(fixed_point_float_target);
+
+        //    return solution;
+        //}
+        
+        fixed_point_float_representation *middle = copy_fixed_point_float(top_ceiling);
+        fixed_point_float_minus(middle, low_ceiling);
+        
+        right_shift_fixed_point_float(middle);
+        fixed_point_float_plus(middle, low_ceiling);
+
+        fixed_point_float_representation *squared_middle = fixed_point_float_times(middle, middle);
+        float squared_float = convert_to_normal_float(squared_middle);
+        free(squared_middle);
+        if(squared_float == base)
+        {
+            free(current_result);
+            free(low_ceiling);
+            free(top_ceiling);
+            free(fixed_point_float_target);
+
+            float solution = convert_to_normal_float(middle);
+            free(middle);
+            return solution;
+        }
+        else if(squared_float < base)
+        {
+            free(low_ceiling);
+            low_ceiling = middle;
+        }
+        else
+        {
+            free(top_ceiling);
+            top_ceiling = middle;
+        }
+    }
+
+    //print_fixed_point_float(top_ceiling);
+    //print_fixed_point_float(middle);
+    //print_fixed_point_float(low_ceiling);
+
+    float solution = convert_to_normal_float(low_ceiling);
+
+    free(current_result);
+    free(low_ceiling);
+    free(top_ceiling);
+    free(fixed_point_float_target);
+    return solution;
+}
+
+float impl_custom_sqrt_below_one(float base)
+{
+    fixed_point_float_representation *fixed_point_float_target = convert_to_fixed_point(base);
+
+    fixed_point_float_representation *top_ceiling = convert_to_fixed_point(1.0f);
+    fixed_point_float_representation *low_ceiling = convert_to_fixed_point(0.5f);
+
+    fixed_point_float_representation *current_result = fixed_point_float_times(low_ceiling, low_ceiling);
+    while(convert_to_normal_float(current_result) > base)
+    {
+        free(current_result);
+        free(low_ceiling);
+
+        right_shift_fixed_point_float(top_ceiling);
+        low_ceiling = right_shift_fixed_point_float_copy(top_ceiling, 1);
+        current_result = fixed_point_float_times(low_ceiling, low_ceiling);
+    }
+
+    for(int i = 0;i<100;i++)
+    {        
+        //if(convert_to_normal_float(low_ceiling) == convert_to_normal_float(top_ceiling))
+        //{
+        //    float solution = convert_to_normal_float(low_ceiling);
+            
+        //    free(two);
+        //    free(current_result);
+        //    free(low_ceiling);
+        //    free(top_ceiling);
+        //    free(fixed_point_float_target);
+
+        //    return solution;
+        //}
+        
+        fixed_point_float_representation *middle = copy_fixed_point_float(top_ceiling);
+        fixed_point_float_minus(middle, low_ceiling);
+        
+        right_shift_fixed_point_float(middle);
+        fixed_point_float_plus(middle, low_ceiling);
+
+        fixed_point_float_representation *squared_middle = fixed_point_float_times(middle, middle);
+        float squared_float = convert_to_normal_float(squared_middle);
+        free(squared_middle);
+        if(squared_float == base)
+        {
+            free(current_result);
+            free(low_ceiling);
+            free(top_ceiling);
+            free(fixed_point_float_target);
+
+            float solution = convert_to_normal_float(middle);
+            free(middle);
+            return solution;
+        }
+        else if(squared_float < base)
+        {
+            free(low_ceiling);
+            low_ceiling = middle;
+        }
+        else
+        {
+            free(top_ceiling);
+            top_ceiling = middle;
+        }
+    }
+
+    //print_fixed_point_float(top_ceiling);
+    //print_fixed_point_float(middle);
+    //print_fixed_point_float(low_ceiling);
+
+    float solution = convert_to_normal_float(low_ceiling);
+
+    free(current_result);
+    free(low_ceiling);
+    free(top_ceiling);
+    free(fixed_point_float_target);
+    return solution;
+}
+
+float impl_custom_power_of_one_half(float base)
+{
+    if(base >= 1.0f)
+        return impl_custom_sqrt_above_one(base);
+    else
+        return impl_custom_sqrt_below_one(base);    
+}
+
+float impl_custom_multiple_power_of_two(float base, int times)
+{
+    if(times == 0)
+        return 1.0f;
+    
+    float current = base;
+    for(int i = 0;i<times;i++)
+    {
+        current = impl_custom_power_of_two_2(current);
+    }
+    for(int i = 0;i>times;i--)
+    {
+        current = impl_custom_power_of_one_half(current);
+    }
+    return current;
+}
+
+float impl_custom_2(float base, float exponent)
+{
+    fixed_point_float_representation *fixed_point_float_base = convert_to_fixed_point(base);
+    fixed_point_float_representation *fixed_point_float_exponent = convert_to_fixed_point(exponent);
+
+    fixed_point_float_representation *result = convert_to_fixed_point(1.0f);
+
+    for(int i = 0;i<=32;i++)
+    {
+        if(((fixed_point_float_exponent->middle_bits >> (i + 32)) & 1) == 1)
+        {
+            
+        }
+    }
+
+    return 0.0f;
 }
 
 // base Range: [0 ; 1]
@@ -190,9 +736,19 @@ int main(int argc, char const *argv[])
 
     //test();
 
-    print_float(4.0f);
-    print_float(1.9f);
-    print_float(impl_custom(4.0f, 3.0f));
+    //print_float(4.0f);
+    //print_float(3.0f);
+    //print_float(impl_custom(4.0f, 3.0f));
+
+    //impl_custom_2(10.0f, 2.0f);
+
+    fixed_point_float_representation *one = convert_to_fixed_point(3.0f);
+    fixed_point_float_representation *two = convert_to_fixed_point(2.0f);
+    fixed_point_float_representation *result = fixed_point_float_times(one, two);
+    //print_fixed_point_float(result);
+    //impl_custom_power_of_one_half(2.0f);
+    print_float(impl_custom_power_of_one_half(0.5f));
+    //print_float(1.41f);
 
     return 0;
 }

@@ -2,6 +2,7 @@
 // Created by Benjamin Decker on 12/27/24.
 //
 #include "frame.h"
+// #include <cstring>
 #include <ctype.h>
 #include <getopt.h>
 #include <stdio.h>
@@ -129,6 +130,11 @@ int prepImpl(char *str) {
  * ERR_ARG_INVALID if str is not a valid value.
  */
 int prepBenchmark(char *str) {
+  if (str == NULL) {
+    benchmark = 1;
+    printf("Benchmark once\n");
+    return 0;
+  }
   if (checkForUInt(str))
     return ERR_ARG_INVALID;
   benchmark = strtoul(str, 0L, 10);
@@ -158,7 +164,9 @@ int prepOutFile(char *path) {
 int prepGamma(char *str) {
   if (str == NULL)
     return ERR_ARG_INVALID;
-  float f = strtof(str, NULL);
+  float f;
+  if (sscanf(str, "%f", &f) != 1)
+    return ERR_ARG_INVALID;
   if (f == NAN || f < 0)
     return ERR_ARG_INVALID;
   gammaValue = f;
@@ -174,8 +182,13 @@ int prepGamma(char *str) {
  * ERR_ARG_INVALID if str is not a valid value.
  * */
 int prepCoef(char *str) {
-  printf("coef: %s\n", str);
-  // printf("Selecting coefficients a = %d, b = %d and c = %d", a, b, c);
+  float aDummy, bDummy, cDummy;
+  if (sscanf(str, "%f,%f,%f", &aDummy, &bDummy, &cDummy) != 3)
+    return ERR_ARG_INVALID;
+  coeffs.a = aDummy;
+  coeffs.b = bDummy;
+  coeffs.c = cDummy;
+  printf("Selecting coeffs a = %f; b = %f; c = %f\n", aDummy, bDummy, cDummy);
   return 0;
 }
 
@@ -225,54 +238,71 @@ int main(const int argc, char *argv[]) {
     // using assignment as condition is intended here for exiting.
     switch (c) {
     case 'c':
-      if (err = prepCoef(optarg))
+      if (err = prepCoef(optarg)) {
+        printf("Invalid coeffs arg: Needs to be <float>,<float>,<float>, but "
+               "was: %s\n",
+               optarg);
         exit(err);
+      }
       break;
 
     case 'g':
-      if (err = prepGamma(optarg))
+      if (err = prepGamma(optarg)) {
+        printf("Invalid gamma arg: Needs to be a positive float or +INF, but "
+               "was: %s\n",
+               optarg);
         exit(err);
+      }
       break;
 
     case 'o':
-      if (err = prepOutFile(optarg))
+      if (err = prepOutFile(optarg)) {
+        printf("Invalid Output file: Needs to be a path to a writable file, "
+               "but was: %s\n",
+               optarg);
         exit(err);
+      }
       break;
 
     case 'V':
-      if (err = prepImpl(optarg))
+      if (err = prepImpl(optarg)) {
+        printf("Invalid implementation arg: Needs to be a positive whole "
+               "number, but was: %s\n",
+               optarg);
         exit(err);
+      }
       break;
 
     case 'B':
-      if (err = prepBenchmark(optarg))
+      if (err = prepBenchmark(optarg)) {
+        printf("Invalid benchmark arg; Needs to be a positive whole number, "
+               "but was: %s\n",
+               optarg);
         exit(err);
+      }
       break;
 
-    case 'h':
+    case 'h': // intended fall-through here
     case '?':
       printHelp(1);
       exit(EXIT_SUCCESS);
       break;
 
     default:
-      printf("?? getopt returned character code 0%o ??\n", c);
+      printf("?? unknown character code 0%o (maybe missing case "
+             "implementation?) ??\n",
+             c);
+      exit(EXIT_FAILURE);
     }
   }
 
   if (optind < argc) {
     if (optind == argc - 1) {
-      printf("input file: %s\n", argv[optind]);
+      return start(argv[optind]);
     } else {
       printHelp(0);
       exit(EXIT_FAILURE);
     }
-
-    printf("non-option ARGV-elements: ");
-    while (optind < argc)
-      printf("{(%d, %d) %s} ", optind, argc, argv[optind++]);
-    printf("\n");
-    // return start(argv[optind]);
   } else {
     printHelp(0);
     exit(EXIT_FAILURE);

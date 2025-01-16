@@ -3,6 +3,7 @@
 #include <malloc.h>
 
 extern void gamma_correct(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result);
+extern float myPow(float a, float b);
 
 int main() {
     printf("Starting the Program...\n");
@@ -33,6 +34,12 @@ int main() {
     printf("Calling ASM...\n");
     // call the function
     gamma_correct(img, width, height, a, b, c, gamma, result);
+
+
+    // test pow
+    a = 2.0f;
+    b = 5.0f;
+    c = myPow(a, b); 
 
 
     printf("Ending the Program...\n");

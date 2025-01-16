@@ -1,6 +1,7 @@
 .intel_syntax noprefix
 .global gamma_correct
-#define MAX_BRIGHNESS 255
+.global myPow
+# MAX_BRIGHNESS = 255
 # input image is net PPM and output is net PGM
 
 gamma_correct:
@@ -30,13 +31,13 @@ gamma_correct:
     # convert the image to grey scale
     call .convert_to_grey
 
-    movdqu [rsp], xmm3      # push xmm3
+    movdqu [rsp], xmm3      # pop xmm3
     add rsp, 16             # 
-    movdqu [rsp], xmm2  # push xmm2
+    movdqu [rsp], xmm2  # pop xmm2
     add rsp, 16         # 
-    movdqu [rsp], xmm1      # push xmm1 
+    movdqu [rsp], xmm1      # pop xmm1 
     add rsp, 16             # 
-    movdqu [rsp], xmm0  # push xmm0
+    movdqu [rsp], xmm0  # pop xmm0
     add rsp, 16         # 
     pop rdx
     pop rsi
@@ -46,11 +47,61 @@ gamma_correct:
     cmp rax, -1
     je .error
     
+    # calculate how many pixels
+    mov rax, rsi
+    mul rdx
+
+    # do actual correction
+    .l2:
+    movzx r9D, BYTE PTR [rcx]
+    cvtsi2ss xmm4, r9D
+
+    push rdi
+    push rsi
+    push rdx
+    sub rsp, 16         # 
+    movdqu [rsp], xmm0  # push xmm0
+    sub rsp, 16             # 
+    movdqu [rsp], xmm1      # push xmm1 
+    sub rsp, 16         # 
+    movdqu [rsp], xmm2  # push xmm2
+    sub rsp, 16             # 
+    movdqu [rsp], xmm3      # push xmm3
+    sub rsp, 16         # 
+    movdqu [rsp], xmm4  # push xmm4
+
+    # call pow
+    call myPow
+
+    movdqu [rsp], xmm4  # pop xmm4
+    add rsp, 16         # 
+    movdqu [rsp], xmm3      # pop xmm3
+    add rsp, 16             # 
+    movdqu [rsp], xmm2  # pop xmm2
+    add rsp, 16         # 
+    movdqu [rsp], xmm1      # pop xmm1 
+    add rsp, 16             # 
+    movdqu [rsp], xmm0  # pop xmm0
+    add rsp, 16         # 
+    pop rdx
+    pop rsi
+    pop rdi
+
+
+    .l2end:
+    # increment the pixel
+    add rcx, 1 # (each pixel is one byte)
+
+    # do the loop
+    sub rax, 1 
+    jnc .l2 # if rax was 0 we need to decrement rdx
+    sub rdx, 1
+    jnc .l2 # if rdx was 0 we are done
 
     .error:
     mov rax, -1
     .ende:
-    ret
+ret
 
 .convert_to_grey:
     # INPUT:
@@ -73,7 +124,7 @@ gamma_correct:
     addps xmm4, xmm2
 
     # check that a+b+c != 0
-    movss r9, xmm4
+    cvtss2si r9, xmm5
     cmp r9, 0
     je .err
 
@@ -133,4 +184,16 @@ gamma_correct:
     .err:
     mov rax, -1
     .end:
-    ret
+ret
+
+myPow:
+    # INPUT:
+    # float a = xmm0
+    # float b = xmm1
+    # 
+    # RETURN:
+    # a^b = xmm0
+
+    
+
+ret

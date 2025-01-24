@@ -1,5 +1,5 @@
 frame: FORCE
-	gcc -o frame frame.c
+	gcc -Wpadded -g -o frame frame.c
 
 run: frame
 	./frame

@@ -2,11 +2,15 @@
 // Created by Benjamin Decker on 12/27/24.
 //
 #include "frame.h"
+#include <alloca.h>
 #include <ctype.h>
 #include <getopt.h>
 #include <math.h>
+#include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #define PROG_PATH argv[0]
@@ -156,7 +160,7 @@ int prepBenchmark(char *str) {
  * (example: the file is read-only.)
  * */
 int prepOutFile(char *path) {
-  output = fopen(path, "w");
+  output = fopen(path, "rb+");
   if (output == NULL)
     return ERR_ARG_INVALID;
   printf("Selecting output file at \"%s\"\n", path);
@@ -200,6 +204,21 @@ int prepCoef(char *str) {
   return 0;
 }
 
+unsigned char readNextByte(FILE *file) {
+  unsigned char *rv = alloca(sizeof(unsigned char));
+  fread(rv, sizeof(unsigned char), 1, file);
+  printf("rv=%c;err=%d\n", *rv, ferror(file));
+  if (*rv != '#')
+    return *rv;
+  do {
+    fread(rv, sizeof(unsigned char), 1, file);
+    printf("rv=%c;\n", *rv);
+  } while (*rv != '\n' || *rv != '\r');
+  fread(rv, sizeof(unsigned char), 1, file);
+  fread(rv, sizeof(unsigned char), 1, file);
+  return *rv;
+}
+
 /**
  * Starts the chosen implementation with all configured parameters.
  * @param path The path to the input file as a string. The file pointed to may
@@ -211,9 +230,13 @@ int prepCoef(char *str) {
  * file.
  * */
 int start(char *path) {
-  input = fopen(path, (output == NULL) ? "w" : "r");
+  input = fopen(path, (output == NULL) ? "rb+" : "rb");
   writeTo = (output == NULL) ? &input : &output;
   printf("Selecting input file at \"%s\"\n", path);
+  size_t width, height;
+  uint8_t data;
+  unsigned char test = readNextByte(input);
+  printf("read: %c\n", test);
   return 0;
 }
 

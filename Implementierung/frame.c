@@ -356,7 +356,7 @@ int main(const int argc, char *argv[]) {
 
   if (optind < argc) {
     if (optind == argc - 1) {
-      return start(argv[optind]);
+      exit(start(argv[optind]));
     } else {
       printHelp(0);
       exit(EXIT_FAILURE);

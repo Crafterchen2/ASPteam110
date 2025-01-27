@@ -204,6 +204,10 @@ int prepCoef(char *str) {
   return 0;
 }
 
+/**
+ * Returns The next relevant byte from the input file and ignores comments.
+ * @return The read byte. for further details see man fread(3).
+ * */
 unsigned char readNextByte() {
   unsigned char *rv = alloca(sizeof(unsigned char));
   fread(rv, sizeof(unsigned char), 1, input);
@@ -214,6 +218,23 @@ unsigned char readNextByte() {
   } while (*rv != '\n' && *rv != '\r');
   fread(rv, sizeof(unsigned char), 1, input);
   return *rv;
+}
+
+/**
+ * Reads The next number, encoded using ASCII.
+ * @return The combined read number as size_t (unsigned long).
+ * */
+size_t readAsciiNumber() {
+  size_t *rv = alloca(sizeof(size_t));
+  *rv = 0x0;
+  unsigned char read = 0;
+  do {
+    read = readNextByte();
+    if (!isdigit(read))
+      return *rv;
+    *rv *= 10;
+    *rv += read - '0';
+  } while (1);
 }
 
 /**
@@ -232,8 +253,15 @@ int start(char *path) {
   printf("Selecting input file at \"%s\"\n", path);
   size_t width, height;
   uint8_t data;
-  unsigned char test = readNextByte();
-  printf("read: %c\n", test);
+  readNextByte(); // Read first char of magic number
+  readNextByte(); // Read second char of magic number
+  readNextByte(); // Read Whitespace after magic number
+  // We can do this, since every valid magic number has exactly two chars
+  // followed by a whitespace. We ignore invalid files.
+  width = readAsciiNumber();
+  height = readAsciiNumber();
+  readAsciiNumber(); // Read the max value, which we ignore (always 255 for us).
+
   return 0;
 }
 

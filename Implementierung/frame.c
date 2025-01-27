@@ -237,6 +237,12 @@ size_t readAsciiNumber() {
   } while (1);
 }
 
+uint8_t *readRaster(uint64_t n) {
+  // Reserviere n Speicher
+  // Lese
+  return NULL;
+}
+
 /**
  * Starts the chosen implementation with all configured parameters.
  * @param path The path to the input file as a string. The file pointed to may
@@ -252,17 +258,24 @@ int start(char *path) {
   writeTo = (output == NULL) ? &input : &output;
   printf("Selecting input file at \"%s\"\n", path);
   size_t width, height;
-  uint8_t data;
+  uint8_t *data;
   readNextByte(); // Read first char of magic number
   readNextByte(); // Read second char of magic number
   readNextByte(); // Read Whitespace after magic number
   // We can do this, since every valid magic number has exactly two chars
-  // followed by a whitespace. We ignore invalid files.
+  // followed by a whitespace. We ignore invalid files. Also, we ignore this,
+  // because this magic number is always "P6" for us.
   width = readAsciiNumber();
   height = readAsciiNumber();
   readAsciiNumber(); // Read the max value, which we ignore (always 255 for us).
-
-  return 0;
+  // The next byte is already part of the raster
+  data = readRaster(width * height *
+                    3); //!!! this multiplication can get too big for even
+                        //! uint64_t! TODO: nach besserer Lösung gesucht werden.
+  // Now we need to call our function
+  // Then we write our modified raster to the *writeTo file
+  // Then we close, flush and free everything
+  return 0; // Then we're done!
 }
 
 /**

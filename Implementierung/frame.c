@@ -204,18 +204,15 @@ int prepCoef(char *str) {
   return 0;
 }
 
-unsigned char readNextByte(FILE *file) {
+unsigned char readNextByte() {
   unsigned char *rv = alloca(sizeof(unsigned char));
-  fread(rv, sizeof(unsigned char), 1, file);
-  printf("rv=%c;err=%d\n", *rv, ferror(file));
+  fread(rv, sizeof(unsigned char), 1, input);
   if (*rv != '#')
     return *rv;
   do {
-    fread(rv, sizeof(unsigned char), 1, file);
-    printf("rv=%c;\n", *rv);
-  } while (*rv != '\n' || *rv != '\r');
-  fread(rv, sizeof(unsigned char), 1, file);
-  fread(rv, sizeof(unsigned char), 1, file);
+    fread(rv, sizeof(unsigned char), 1, input);
+  } while (*rv != '\n' && *rv != '\r');
+  fread(rv, sizeof(unsigned char), 1, input);
   return *rv;
 }
 
@@ -235,7 +232,7 @@ int start(char *path) {
   printf("Selecting input file at \"%s\"\n", path);
   size_t width, height;
   uint8_t data;
-  unsigned char test = readNextByte(input);
+  unsigned char test = readNextByte();
   printf("read: %c\n", test);
   return 0;
 }

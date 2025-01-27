@@ -160,7 +160,7 @@ int prepBenchmark(char *str) {
  * (example: the file is read-only.)
  * */
 int prepOutFile(char *path) {
-  output = fopen(path, "rb+");
+  output = fopen(path, "wb");
   if (output == NULL)
     return ERR_ARG_INVALID;
   printf("Selecting output file at \"%s\"\n", path);

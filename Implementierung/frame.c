@@ -26,6 +26,7 @@
 #define ERR_IN_FILE 2
 #define ERR_OUT_FILE 3
 #define ERR_ARG_INVALID 4
+#define ERR_TOO_MANY_PIXELS 5
 
 /**
  * The implementation to use.\n
@@ -56,23 +57,15 @@ struct coeffs coeffs = {0.0f, 0.0f, 0.0f};
 
 /**
  * The input file.
- * When the output file is not set, then we must not alter this file.
  */
 FILE *input;
 
 /**
  * The output file.
- * When this is set, then we must write in this file and never to the input
- * file.
+ * If this is not set, then file pointed to by input will be reopened in mode
+ * "wb", overwriting it.
  */
 FILE *output;
-
-/**
- * Points to which file we should write. this is either &input or &output.
- */
-FILE **writeTo;
-
-// We don't need a readFrom pointer, because this would always point to input.
 
 /**
  * Prints the help for this program.
@@ -255,7 +248,6 @@ uint8_t *readRaster(uint64_t n) {
  * */
 int start(char *path) {
   input = fopen(path, (output == NULL) ? "rb+" : "rb");
-  writeTo = (output == NULL) ? &input : &output;
   printf("Selecting input file at \"%s\"\n", path);
   size_t width, height;
   uint8_t *data;
@@ -276,6 +268,14 @@ int start(char *path) {
   // Then we write our modified raster to the *writeTo file
   // Then we close, flush and free everything
   return 0; // Then we're done!
+  size_t mallocSize = width * height * 3;
+  if (!(mallocSize / (width * height) == 3 &&
+        mallocSize / (width * 3) == height &&
+        mallocSize / (height * 3) == width))
+    return ERR_TOO_MANY_PIXELS;
+  if (output == NULL)
+    output = fopen(path, "wb");
+  return 0;
 }
 
 /**

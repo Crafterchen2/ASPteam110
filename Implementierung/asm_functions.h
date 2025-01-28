@@ -1,0 +1,6 @@
+#include "exponential_function.h"
+#include <stdint.h>
+
+void asm_right_shift_fixed_point_float(fixed_point_float_representation* fixed_point_float);
+void asm_left_shift_fixed_point_float(fixed_point_float_representation* fixed_point_float);
+void asm_copy_fixed_point_float(fixed_point_float_representation* fixed_point_float_to_copy, fixed_point_float_representation* fixed_point_float_target);

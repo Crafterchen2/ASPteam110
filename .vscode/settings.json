@@ -1,0 +1,8 @@
+{
+    "files.associations": {
+        "*sn": "sn",
+        "asm_functions.h": "c",
+        "stdint.h": "c",
+        "exponential_function.h": "c"
+    }
+}

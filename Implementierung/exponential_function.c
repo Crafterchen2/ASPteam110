@@ -3,17 +3,14 @@
 #include <stdlib.h>
 #include <stdint.h>
 
+#include "exponential_function.h"
+#include "asm_functions.h"
+
 // A Fixed Point Representation of a 32 Bit Float.
 // The struct has 320 Bits with the point in the middle.
 // The 320 Bits are seperated in five 64 Bit unsigned integers 
 // So there are 160 Bits in front and 160 Bits behind the point.
-typedef struct {
-    uint64_t very_high_bits;
-    uint64_t high_bits;
-    uint64_t middle_bits;
-    uint64_t low_bits;
-    uint64_t very_low_bits;
-} fixed_point_float_representation;
+
 
 // Shift the Bits of the given Fixed Point Float one bit to the right
 void right_shift_fixed_point_float(fixed_point_float_representation* fixed_point_float)
@@ -439,6 +436,12 @@ void print_fixed_point_float(fixed_point_float_representation *fixed_point_float
     print_float(result);
 }
 
+void print_fixed_point_float_intern(fixed_point_float_representation *fixed_point_float)
+{
+    float result = convert_to_normal_float(fixed_point_float);
+    printf("%f:\n\tVery High: %lld\n\tHigh: %lld\n\tMiddle: %lld\n\tLow: %lld\n\tVery Low: %lld\n", result, fixed_point_float->very_high_bits, fixed_point_float->high_bits, fixed_point_float->middle_bits, fixed_point_float->low_bits, fixed_point_float->very_low_bits);
+}
+
 fixed_point_float_representation *impl_custom_power_of_two_2(fixed_point_float_representation *fixed_point_float_base)
 {
     fixed_point_float_representation *result = fixed_point_float_mul(fixed_point_float_base, fixed_point_float_base);
@@ -789,7 +792,14 @@ int main(int argc, char const *argv[])
     //print_fixed_point_float(result);
     //impl_custom_power_of_one_half(2.0f);
     //print_fixed_point_float(impl_custom_power_of_one_half(convert_to_fixed_point(0.5f)));
-    print_float(impl_custom_2(2.0f, 0.5f));
+
+    //print_float(impl_custom_2(2.0f, 0.5f));
+
+    print_fixed_point_float_intern(two);
+    asm_left_shift_fixed_point_float(two);
+    print_fixed_point_float_intern(two);
+
+    //asm_copy_fixed_point_float(two);
 
     return 0;
 }

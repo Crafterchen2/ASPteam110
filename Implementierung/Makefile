@@ -4,4 +4,7 @@ frame: FORCE
 run: frame
 	./frame
 
+test: frame
+	./frame test.ppm -o test_out.ppm
+
 FORCE: ;

@@ -309,7 +309,7 @@ int main(const int argc, char *argv[]) {
     // using assignment as condition is intended here for exiting.
     switch (c) {
     case 'c':
-      if (err = prepCoef(optarg)) {
+      if ((err = prepCoef(optarg))) {
         printf("Invalid coeffs arg: Needs to be <float>,<float>,<float>, but "
                "was: %s\n",
                optarg);
@@ -318,7 +318,7 @@ int main(const int argc, char *argv[]) {
       break;
 
     case 'g':
-      if (err = prepGamma(optarg)) {
+      if ((err = prepGamma(optarg))) {
         printf("Invalid gamma arg: Needs to be a positive float or +INF, but "
                "was: %s\n",
                optarg);
@@ -327,7 +327,7 @@ int main(const int argc, char *argv[]) {
       break;
 
     case 'o':
-      if (err = prepOutFile(optarg)) {
+      if ((err = prepOutFile(optarg))) {
         printf("Invalid Output file: Needs to be a path to a writable file, "
                "but was: %s\n",
                optarg);
@@ -336,7 +336,7 @@ int main(const int argc, char *argv[]) {
       break;
 
     case 'V':
-      if (err = prepImpl(optarg)) {
+      if ((err = prepImpl(optarg))) {
         printf("Invalid implementation arg: Needs to be a positive whole "
                "number, but was: %s\n",
                optarg);
@@ -345,7 +345,7 @@ int main(const int argc, char *argv[]) {
       break;
 
     case 'B':
-      if (err = prepBenchmark(optarg)) {
+      if ((err = prepBenchmark(optarg))) {
         printf("Invalid benchmark arg; Needs to be a positive whole number, "
                "but was: %s\n",
                optarg);

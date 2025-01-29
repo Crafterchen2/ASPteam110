@@ -822,13 +822,24 @@ int main(int argc, char const *argv[])
     target->low_bits = 0;
     target->very_low_bits = 0;
     //print_fixed_point_float_intern(one);
-    asm_impl_custom_power_of_one_half(one, target);
-    print_fixed_point_float_intern(one);
-    print_fixed_point_float_intern(target);
+
+    unsigned int sign = 0;
+    int exponent = 0;
+    int fraction = 0;
+
+    asm_deconstruct_float(-1.0f, &sign, &exponent, &fraction);
+    float f = asm_construct_float(sign, exponent, fraction);
+    printf("%f:\n\tSign: %d\n\tExponent: %d\n\tFraction: %d\n", -1.0f, sign, exponent, fraction);
+    print_float(f);
+
+    //asm_impl_custom_multiple_power_of_two(one, 2, target);
+    printf("ff\n");
+    //print_fixed_point_float_intern(one);
+    //print_fixed_point_float_intern(target);
     //print_fixed_point_float_intern(target)
 
     //asm_copy_fixed_point_float(two);
-    printf("%0.30f\n", powf(0.5f, 0.5f));
+    //printf("%0.30f\n", powf(0.5f, 0.5f));
     
     return 0;
 }

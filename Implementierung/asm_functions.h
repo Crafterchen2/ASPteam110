@@ -2,10 +2,10 @@
 #include <stdint.h>
 
 void asm_right_shift_fixed_point_float(fixed_point_float_representation* fixed_point_float);
-void asm_right_shift_fixed_point_float_copy(fixed_point_float_representation* fixed_point_float, int times, fixed_point_float_representation* fixed_point_float_result);
+void asm_right_shift_fixed_point_float_copy(fixed_point_float_representation* fixed_point_float, uint64_t times, fixed_point_float_representation* fixed_point_float_result);
 
 void asm_left_shift_fixed_point_float(fixed_point_float_representation* fixed_point_float);
-void asm_left_shift_fixed_point_float_copy(fixed_point_float_representation* fixed_point_float, int times, fixed_point_float_representation* fixed_point_float_result);
+void asm_left_shift_fixed_point_float_copy(fixed_point_float_representation* fixed_point_float, uint64_t times, fixed_point_float_representation* fixed_point_float_result);
 
 void asm_copy_fixed_point_float(fixed_point_float_representation* fixed_point_float_to_copy, fixed_point_float_representation* fixed_point_float_result);
 
@@ -21,8 +21,7 @@ void asm_impl_custom_sqrt_above_one(fixed_point_float_representation *fixed_poin
 void asm_impl_custom_sqrt_below_one(fixed_point_float_representation *fixed_point_float_target, fixed_point_float_representation *result);
 void asm_impl_custom_power_of_one_half(fixed_point_float_representation *base, fixed_point_float_representation *result);
 
-void asm_impl_custom_power_of_two_2(fixed_point_float_representation *fixed_point_float_base, fixed_point_float_representation *result);
-void asm_impl_custom_multiple_power_of_two(fixed_point_float_representation *base, int times, fixed_point_float_representation *result);
+void asm_impl_custom_multiple_power_of_two(fixed_point_float_representation *base, int64_t times, fixed_point_float_representation *result);
 
 void asm_deconstruct_float(float f, unsigned int* sign, unsigned int* exponent, unsigned int* fraction);
 float asm_construct_float(unsigned int sign, unsigned int exponent, unsigned int fraction);

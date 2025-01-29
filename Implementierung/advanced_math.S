@@ -3,6 +3,7 @@
 .global asm_impl_custom_sqrt_above_one
 .global asm_impl_custom_sqrt_below_one
 .global asm_impl_custom_power_of_one_half
+.global asm_impl_custom_multiple_power_of_two
 
 // void asm_impl_custom_sqrt_above_one(fixed_point_float_representation *fixed_point_float_target, fixed_point_float_representation *result);
 asm_impl_custom_sqrt_above_one:
@@ -364,3 +365,104 @@ asm_impl_custom_power_of_one_half_end:
     pop rdi
     add rsp, 40
     ret
+
+
+// void asm_impl_custom_multiple_power_of_two(fixed_point_float_representation *base, int times, fixed_point_float_representation *result);
+asm_impl_custom_multiple_power_of_two:
+    push r12
+    push r13
+    sub rsp, 104
+    // [rsp + 64]   => current
+    // [rsp + 24]   => temp
+    // [rsp + 16]   => base
+    // [rsp + 8]    => times
+    // [rsp]        => result
+
+    mov [rsp + 16], rdi
+    mov [rsp + 8], rsi
+    mov [rsp], rdx
+    mov r13, rsi
+
+    cmp rsi, 0
+    je asm_impl_custom_multiple_power_of_two_1
+
+    mov rdi, [rsp + 16]
+    lea rsi, [rsp + 64]
+    call asm_copy_fixed_point_float
+    
+    mov r12, 1 // counter
+
+asm_impl_custom_multiple_power_of_two_first_loop_start:
+    cmp r12, r13
+    jge asm_impl_custom_multiple_power_of_two_first_loop_end
+
+    // clear temp
+    xor rcx, rcx
+    mov [rsp + 24], rcx
+    mov [rsp + 32], rcx
+    mov [rsp + 40], rcx
+    mov [rsp + 48], rcx
+    mov [rsp + 56], rcx
+
+    lea rdi, [rsp + 64] // current
+    mov rsi, rdi
+    lea rdx, [rsp + 24] // temp
+    call asm_fixed_point_float_mul
+
+    // copy temp => current
+    lea rdi, [rsp + 24]
+    lea rsi, [rsp + 64]
+    call asm_copy_fixed_point_float
+
+    inc r12
+    jmp asm_impl_custom_multiple_power_of_two_first_loop_start
+asm_impl_custom_multiple_power_of_two_first_loop_end:
+
+    mov r12, 0 // counter
+asm_impl_custom_multiple_power_of_two_second_loop_start:
+    cmp r12, r13
+    jle asm_impl_custom_multiple_power_of_two_second_loop_end
+
+    // clear temp
+    xor rcx, rcx
+    mov [rsp + 24], rcx
+    mov [rsp + 32], rcx
+    mov [rsp + 40], rcx
+    mov [rsp + 48], rcx
+    mov [rsp + 56], rcx
+
+    lea rdi, [rsp + 64] // current
+    lea rsi, [rsp + 24] // temp
+    call asm_impl_custom_power_of_one_half
+
+    // copy temp => current
+    lea rdi, [rsp + 24]
+    lea rsi, [rsp + 64]
+    call asm_copy_fixed_point_float
+
+    dec r12
+    jmp asm_impl_custom_multiple_power_of_two_second_loop_start
+asm_impl_custom_multiple_power_of_two_second_loop_end:
+    lea rdi, [rsp + 64]
+    mov rsi, [rsp]
+    call asm_copy_fixed_point_float
+
+    add rsp, 104
+    pop r13
+    pop r12
+    ret
+
+asm_impl_custom_multiple_power_of_two_1:
+// return 1
+    xor rcx, rcx
+    mov [rdx], rcx
+    mov [rdx + 8], rcx
+    mov rax, 4294967296 // 1
+    mov QWORD PTR [rdx + 16], rax
+    mov [rdx + 24], rcx
+    mov [rdx + 32], rcx
+    add rsp, 104
+    pop r13
+    pop r12
+    ret
+ 

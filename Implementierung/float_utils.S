@@ -14,16 +14,16 @@ asm_deconstruct_float:
     movq rax, xmm0
     and eax, 0b10000000000000000000000000000000
     shr rax, 31
-    mov [rdi], eax
+    mov [rdi], rax
 
     movq rax, xmm0
     and eax, 0b01111111100000000000000000000000
     shr rax, 23
-    mov [rsi], eax
+    mov [rsi], rax
 
     movq rax, xmm0
     and eax, 0b00000000011111111111111111111111
-    mov [rdx], eax
+    mov [rdx], rax
 
     ret
 

@@ -20,9 +20,14 @@ asm_left_shift_fixed_point_float:
 
     // Lowest Bit First
     shl QWORD PTR [rdi + 32]
+    mov rax, QWORD PTR [rdi + 32]
     rcl QWORD PTR [rdi + 24]
+    mov rax, QWORD PTR [rdi + 24]
     rcl QWORD PTR [rdi + 16]
+    mov rax, QWORD PTR [rdi + 16]
     rcl QWORD PTR [rdi + 8]
+    mov rax, QWORD PTR [rdi + 8]
     rcl QWORD PTR [rdi]
+    mov rax, QWORD PTR [rdi + 0]
     
     ret    

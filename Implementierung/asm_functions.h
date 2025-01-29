@@ -23,8 +23,8 @@ void asm_impl_custom_power_of_one_half(fixed_point_float_representation *base, f
 
 void asm_impl_custom_multiple_power_of_two(fixed_point_float_representation *base, int64_t times, fixed_point_float_representation *result);
 
-void asm_deconstruct_float(float f, unsigned int* sign, unsigned int* exponent, unsigned int* fraction);
-float asm_construct_float(unsigned int sign, unsigned int exponent, unsigned int fraction);
+void asm_deconstruct_float(float f, uint64_t* sign, uint64_t* exponent, uint64_t* fraction);
+float asm_construct_float(uint64_t sign, uint64_t exponent, uint64_t fraction);
 
 unsigned char asm_need_left_shift(fixed_point_float_representation* fixed_point_float);
 unsigned char asm_need_right_shift(fixed_point_float_representation* fixed_point_float);

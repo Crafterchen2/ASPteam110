@@ -761,13 +761,13 @@ float impl_custom_2(float base, float exponent)
 //    printf("Finished Test! Max Error: %.20f%%\n", max_error * 100);
 //}
 
-void time_trial()
+void time_trial(float base, float expo)
 {
     struct timespec c_start;
     struct timespec c_finish;
     timespec_get(&c_start, TIME_UTC);
 
-    powf(5154826.549471517f, 6.0f);
+    powf(base, expo);
 
     timespec_get(&c_finish, TIME_UTC);
     
@@ -775,11 +775,19 @@ void time_trial()
     struct timespec my_finish;
     timespec_get(&my_start, TIME_UTC);
 
-    impl_custom_2(2.0f, 2.0f);
+    impl_custom_2(base, expo);
 
     timespec_get(&my_finish, TIME_UTC);
 
-    printf("C Time: %ld\nMy Time: %ld\n", c_finish.tv_nsec - c_start.tv_nsec, my_finish.tv_nsec - my_start.tv_nsec);
+    struct timespec asm_start;
+    struct timespec asm_finish;
+    timespec_get(&asm_start, TIME_UTC);
+
+    asm_impl_custom_2(base, expo);
+
+    timespec_get(&asm_finish, TIME_UTC);
+
+    printf("C Time: %ld\nMy Time: %ld\n", c_finish.tv_nsec - c_start.tv_nsec, my_finish.tv_nsec - my_start.tv_nsec, asm_finish.tv_nsec - asm_start.tv_nsec);
 }
 
 int main(int argc, char const *argv[])
@@ -827,13 +835,16 @@ int main(int argc, char const *argv[])
     int exponent = 0;
     int fraction = 0;
 
-    asm_deconstruct_float(-1.0f, &sign, &exponent, &fraction);
-    float f = asm_construct_float(sign, exponent, fraction);
-    printf("%f:\n\tSign: %d\n\tExponent: %d\n\tFraction: %d\n", -1.0f, sign, exponent, fraction);
-    print_float(f);
+    //asm_deconstruct_float(-1.0f, &sign, &exponent, &fraction);
+    //float f = asm_construct_float(sign, exponent, fraction);
+    //printf("%f:\n\tSign: %d\n\tExponent: %d\n\tFraction: %d\n", -1.0f, sign, exponent, fraction);
+    //print_float(f);
 
-    //asm_impl_custom_multiple_power_of_two(one, 2, target);
-    printf("ff\n");
+    float r = asm_impl_custom_2(2.0f, 0.5f);
+    print_float(r);
+
+    time_trial(2.0f, 2.0f);
+    //printf("%0.30f\n", r);
     //print_fixed_point_float_intern(one);
     //print_fixed_point_float_intern(target);
     //print_fixed_point_float_intern(target)

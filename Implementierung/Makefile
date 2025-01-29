@@ -1,7 +1,7 @@
 All: Sebastian Sebastian_run
 
 Sebastian:
-	gcc -std=c17 -o exponential_function exponential_function.c basic_shifts.S copy.S advanced_shifts.S basic_math.S advanced_math.S comparison.S float_utils.S
+	gcc -std=c17 -o exponential_function exponential_function.c basic_shifts.S copy.S advanced_shifts.S basic_math.S advanced_math.S comparison.S float_utils.S converter.S
 
 Sebastian_run:
 	./exponential_function

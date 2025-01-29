@@ -340,7 +340,7 @@ int start(char *path) {
                 out);
   if (output == NULL)
     output = fopen(path, "wb");
-  writeToFile(width, height, data);
+  writeToFile(width, height, out);
   free(out);
   free(data);
   fclose(output);

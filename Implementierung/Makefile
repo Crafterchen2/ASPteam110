@@ -1,5 +1,7 @@
+All: Sebastian Sebastian_run
+
 Sebastian:
-	gcc -o exponential_function.exe exponential_function.c exponential_function.S
+	gcc -std=c17 -o exponential_function exponential_function.c basic_shifts.S copy.S advanced_shifts.S basic_math.S advanced_math.S comparison.S
 
 Sebastian_run:
-	exponential_function.exe	
+	./exponential_function

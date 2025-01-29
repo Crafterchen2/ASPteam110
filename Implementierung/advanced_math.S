@@ -1,0 +1,366 @@
+.intel_syntax noprefix
+
+.global asm_impl_custom_sqrt_above_one
+.global asm_impl_custom_sqrt_below_one
+.global asm_impl_custom_power_of_one_half
+
+// void asm_impl_custom_sqrt_above_one(fixed_point_float_representation *fixed_point_float_target, fixed_point_float_representation *result);
+asm_impl_custom_sqrt_above_one:
+    push r12
+    push r13
+    sub rsp, 216
+
+    // [rsp + 208]  => result
+    // [rsp + 200]  => fixed_point_float_target
+    // [rsp + 160]  => top_ceiling
+    // [rsp + 120]  => low_ceiling
+    // [rsp + 80]   => current_result
+    // [rsp + 40]   => middle
+    // [rsp]        => squared_middle
+
+    mov [rsp + 200], rdi
+    mov [rsp + 208], rsi
+
+    xor rcx, rcx
+
+    mov [rsp + 120], rcx
+    mov [rsp + 128], rcx
+    mov rax, 4294967296 // 1
+    mov QWORD PTR [rsp + 136], rax
+    mov [rsp + 144], rcx
+    mov [rsp + 152], rcx
+
+    mov [rsp + 160], rcx
+    mov [rsp + 168], rcx
+    mov rax, 8589934592 // 1.0
+    mov QWORD PTR [rsp + 176], rax
+    mov [rsp + 184], rcx
+    mov [rsp + 192], rcx
+
+    // current result
+    mov [rsp + 80], rcx
+    mov [rsp + 88], rcx
+    mov [rsp + 96], rcx
+    mov [rsp + 104], rcx
+    mov [rsp + 112], rcx
+
+    lea rdi, [rsp + 160] // top_ceiling
+    mov rsi, rdi
+    lea rdx, [rsp + 80] // current_result
+    call asm_fixed_point_float_mul
+
+asm_impl_custom_sqrt_above_one_first_while_start:
+    lea rdi, [rsp + 80] // current result
+    mov rsi, [rsp + 200] // fixed_point_float_target
+    call asm_fixed_point_float_smaller
+    cmp rax, 0
+    je asm_impl_custom_sqrt_above_one_first_while_end
+
+    lea rdi, [rsp + 120] // low ceiling
+    call asm_left_shift_fixed_point_float
+
+    lea rdi, [rsp + 120] // low ceiling
+    mov rsi, 1
+    lea rdx, [rsp + 160] // top ceiling
+    call asm_left_shift_fixed_point_float_copy
+
+    xor rcx, rcx
+    mov [rsp + 80], rcx
+    mov [rsp + 88], rcx
+    mov [rsp + 96], rcx
+    mov [rsp + 104], rcx
+    mov [rsp + 112], rcx
+
+    lea rdi, [rsp + 160] // top_ceiling
+    mov rsi, rdi // top_ceiling
+    lea rdx, [rsp + 80] // current_result
+    call asm_fixed_point_float_mul
+
+    jmp asm_impl_custom_sqrt_above_one_first_while_start
+
+asm_impl_custom_sqrt_above_one_first_while_end:
+
+mov r12, 0 // counter
+asm_impl_custom_sqrt_above_one_for_loop_start:
+    cmp r12, 99
+    je asm_impl_custom_sqrt_above_one_for_loop_end
+
+    //cmp r12, 3
+    //je asm_impl_custom_sqrt_above_one_for_loop_end
+
+    lea rdi, [rsp + 160] // top_ceiling
+    lea rsi, [rsp + 40] // middle
+    call asm_copy_fixed_point_float
+
+    lea rdi, [rsp + 40] // middle
+    lea rsi, [rsp + 120] // low_ceiling
+    call asm_fixed_point_float_sub
+
+    lea rdi, [rsp + 40] // middle
+    call asm_right_shift_fixed_point_float
+
+    lea rdi, [rsp + 40] // middle
+    lea rsi, [rsp + 120] // low_ceiling
+    call asm_fixed_point_float_plus
+
+    lea rdi, [rsp + 40]
+    lea rsi, [rsp + 160]
+    call asm_fixed_point_float_bigger
+    cmp rax, 1
+    je asm_impl_custom_sqrt_above_one_for_loop_end_2
+
+    xor rcx, rcx
+    mov [rsp + 0], rcx
+    mov [rsp + 8], rcx
+    mov [rsp + 16], rcx
+    mov [rsp + 24], rcx
+    mov [rsp + 32], rcx
+
+    lea rdi, [rsp + 40] // middle
+    mov rsi, rdi // middle
+    lea rdx, [rsp] // squared_middle
+    call asm_fixed_point_float_mul
+
+    lea rdi, [rsp] // squared_middle
+    mov rsi, [rsp + 200] // target
+    call asm_fixed_point_float_same
+    cmp rax, 1
+    je asm_impl_custom_sqrt_above_one_for_loop_end // => middle has the result
+
+    lea rdi, [rsp] // squared_middle
+    mov rsi, [rsp + 200] // target
+    call asm_fixed_point_float_smaller
+    cmp rax, 1
+    je asm_impl_custom_sqrt_above_one_for_loop_point_1
+
+    lea rsi, [rsp + 160] // top_ceiling
+    jmp asm_impl_custom_sqrt_above_one_for_loop_point_2
+
+asm_impl_custom_sqrt_above_one_for_loop_point_1:
+    lea rsi, [rsp + 120] // low_ceiling
+
+asm_impl_custom_sqrt_above_one_for_loop_point_2:
+    lea rdi, [rsp + 40] // middle
+    call asm_copy_fixed_point_float
+asm_impl_custom_sqrt_above_one_for_loop_continue:
+    inc r12
+    jmp asm_impl_custom_sqrt_above_one_for_loop_start
+
+asm_impl_custom_sqrt_above_one_for_loop_end:
+
+    lea rdi, [rsp + 40] // middle
+    mov rsi, [rsp + 208] // result
+    call asm_copy_fixed_point_float
+
+    add rsp, 216
+    pop r13
+    pop r12
+    ret
+
+asm_impl_custom_sqrt_above_one_for_loop_end_2:
+    lea rdi, [rsp + 120] // middle
+    mov rsi, [rsp + 208] // result
+    call asm_copy_fixed_point_float
+
+    add rsp, 216
+    pop r13
+    pop r12
+    ret
+
+
+asm_impl_custom_sqrt_below_one:
+    push r12
+    push r13
+    sub rsp, 216
+
+    // [rsp + 208]  => result
+    // [rsp + 200]  => fixed_point_float_target
+    // [rsp + 160]  => top_ceiling
+    // [rsp + 120]  => low_ceiling
+    // [rsp + 80]   => current_result
+    // [rsp + 40]   => middle
+    // [rsp]        => squared_middle
+
+    mov [rsp + 200], rdi
+    mov [rsp + 208], rsi
+
+    xor rcx, rcx
+
+    mov [rsp + 120], rcx
+    mov [rsp + 128], rcx
+    mov rax, 2147483648 // 0.5
+    mov QWORD PTR [rsp + 136], rax
+    mov [rsp + 144], rcx
+    mov [rsp + 152], rcx
+
+    mov [rsp + 160], rcx
+    mov [rsp + 168], rcx
+    mov rax, 4294967296 // 1
+    mov QWORD PTR [rsp + 176], rax
+    mov [rsp + 184], rcx
+    mov [rsp + 192], rcx
+
+    // current result
+    mov [rsp + 80], rcx
+    mov [rsp + 88], rcx
+    mov [rsp + 96], rcx
+    mov [rsp + 104], rcx
+    mov [rsp + 112], rcx
+
+    lea rdi, [rsp + 120] // low_ceiling
+    mov rsi, rdi
+    lea rdx, [rsp + 80] // current_result
+    call asm_fixed_point_float_mul
+
+asm_impl_custom_sqrt_below_one_first_while_start:
+    lea rdi, [rsp + 80] // current result
+    mov rsi, [rsp + 200] // fixed_point_float_target
+    call asm_fixed_point_float_bigger
+    cmp rax, 0
+    je asm_impl_custom_sqrt_below_one_first_while_end
+
+    lea rdi, [rsp + 160] // top ceiling
+    call asm_right_shift_fixed_point_float
+
+    lea rdi, [rsp + 160] // top ceiling
+    mov rsi, 1
+    lea rdx, [rsp + 120] // low ceiling
+    call asm_right_shift_fixed_point_float_copy
+
+    xor rcx, rcx
+    mov [rsp + 80], rcx
+    mov [rsp + 88], rcx
+    mov [rsp + 96], rcx
+    mov [rsp + 104], rcx
+    mov [rsp + 112], rcx
+
+    lea rdi, [rsp + 120] // low_ceiling
+    mov rsi, rdi // low_ceiling
+    lea rdx, [rsp + 80] // current_result
+    call asm_fixed_point_float_mul
+
+    jmp asm_impl_custom_sqrt_below_one_first_while_start
+
+asm_impl_custom_sqrt_below_one_first_while_end:
+
+mov r12, 0 // counter
+asm_impl_custom_sqrt_below_one_for_loop_start:
+    cmp r12, 99
+    je asm_impl_custom_sqrt_below_one_for_loop_end
+
+    lea rdi, [rsp + 160] // top_ceiling
+    lea rsi, [rsp + 40] // middle
+    call asm_copy_fixed_point_float
+
+    lea rdi, [rsp + 40] // middle
+    lea rsi, [rsp + 120] // low_ceiling
+    call asm_fixed_point_float_sub
+
+    lea rdi, [rsp + 40] // middle
+    call asm_right_shift_fixed_point_float
+
+    lea rdi, [rsp + 40] // middle
+    lea rsi, [rsp + 120] // low_ceiling
+    call asm_fixed_point_float_plus
+
+    lea rdi, [rsp + 40]
+    lea rsi, [rsp + 160]
+    call asm_fixed_point_float_bigger
+    cmp rax, 1
+    je asm_impl_custom_sqrt_below_one_for_loop_end_2
+
+    xor rcx, rcx
+    mov [rsp + 0], rcx
+    mov [rsp + 8], rcx
+    mov [rsp + 16], rcx
+    mov [rsp + 24], rcx
+    mov [rsp + 32], rcx
+
+    lea rdi, [rsp + 40] // middle
+    mov rsi, rdi // middle
+    lea rdx, [rsp] // squared_middle
+    call asm_fixed_point_float_mul
+
+    lea rdi, [rsp] // squared_middle
+    mov rsi, [rsp + 200] // target
+    call asm_fixed_point_float_same
+    cmp rax, 1
+    je asm_impl_custom_sqrt_below_one_for_loop_end // => middle has the result
+
+    lea rdi, [rsp] // squared_middle
+    mov rsi, [rsp + 200] // target
+    call asm_fixed_point_float_smaller
+    cmp rax, 1
+    je asm_impl_custom_sqrt_below_one_for_loop_point_1
+
+    lea rsi, [rsp + 160] // top_ceiling
+    jmp asm_impl_custom_sqrt_below_one_for_loop_point_2
+
+asm_impl_custom_sqrt_below_one_for_loop_point_1:
+    lea rsi, [rsp + 120] // low_ceiling
+
+asm_impl_custom_sqrt_below_one_for_loop_point_2:
+    lea rdi, [rsp + 40] // middle
+    call asm_copy_fixed_point_float
+asm_impl_custom_sqrt_below_one_for_loop_continue:
+    inc r12
+    jmp asm_impl_custom_sqrt_below_one_for_loop_start
+
+asm_impl_custom_sqrt_below_one_for_loop_end:
+
+    lea rdi, [rsp + 40] // middle
+    mov rsi, [rsp + 208] // result
+    call asm_copy_fixed_point_float
+
+    add rsp, 216
+    pop r13
+    pop r12
+    ret
+
+asm_impl_custom_sqrt_below_one_for_loop_end_2:
+    lea rdi, [rsp + 120] // middle
+    mov rsi, [rsp + 208] // result
+    call asm_copy_fixed_point_float
+
+    add rsp, 216
+    pop r13
+    pop r12
+    ret
+
+
+
+// void asm_impl_custom_power_of_one_half(fixed_point_float_representation *base, fixed_point_float_representation *result);
+asm_impl_custom_power_of_one_half:
+    sub rsp, 40
+    push rdi
+    push rsi
+    
+    xor rcx, rcx
+
+    mov [rsp + 16], rcx
+    mov [rsp + 24], rcx
+    mov rax, 4294967296 // 1
+    mov QWORD PTR [rsp + 32], rax
+    mov [rsp + 40], rcx
+    mov [rsp + 48], rcx
+
+    lea rsi, [rsp + 16]
+    call asm_fixed_point_float_smaller
+
+    mov rdi, [rsp + 8]
+    mov rsi, [rsp]
+
+    cmp rax, 1
+    je asm_impl_custom_power_of_one_half_smaller
+
+    call asm_impl_custom_sqrt_above_one
+    jmp asm_impl_custom_power_of_one_half_end
+
+asm_impl_custom_power_of_one_half_smaller:
+    call asm_impl_custom_sqrt_below_one
+
+asm_impl_custom_power_of_one_half_end:
+    pop rsi
+    pop rdi
+    add rsp, 40
+    ret

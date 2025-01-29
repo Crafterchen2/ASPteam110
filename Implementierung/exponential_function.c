@@ -1,16 +1,10 @@
-#include <stdio.h>
-#include <math.h>
-#include <stdlib.h>
-#include <stdint.h>
-
 #include "exponential_function.h"
 #include "asm_functions.h"
-
-// A Fixed Point Representation of a 32 Bit Float.
-// The struct has 320 Bits with the point in the middle.
-// The 320 Bits are seperated in five 64 Bit unsigned integers 
-// So there are 160 Bits in front and 160 Bits behind the point.
-
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <math.h>
 
 // Shift the Bits of the given Fixed Point Float one bit to the right
 void right_shift_fixed_point_float(fixed_point_float_representation* fixed_point_float)
@@ -439,7 +433,7 @@ void print_fixed_point_float(fixed_point_float_representation *fixed_point_float
 void print_fixed_point_float_intern(fixed_point_float_representation *fixed_point_float)
 {
     float result = convert_to_normal_float(fixed_point_float);
-    printf("%f:\n\tVery High: %lld\n\tHigh: %lld\n\tMiddle: %lld\n\tLow: %lld\n\tVery Low: %lld\n", result, fixed_point_float->very_high_bits, fixed_point_float->high_bits, fixed_point_float->middle_bits, fixed_point_float->low_bits, fixed_point_float->very_low_bits);
+    printf("%.30f:\n\tVery High: %ld\n\tHigh: %ld\n\tMiddle: %ld\n\tLow: %ld\n\tVery Low: %ld\n", result, fixed_point_float->very_high_bits, fixed_point_float->high_bits, fixed_point_float->middle_bits, fixed_point_float->low_bits, fixed_point_float->very_low_bits);
 }
 
 fixed_point_float_representation *impl_custom_power_of_two_2(fixed_point_float_representation *fixed_point_float_base)
@@ -731,6 +725,10 @@ float impl_custom_2(float base, float exponent)
     float result_float = convert_to_normal_float(result);
     if(base < 0)
         result_float = -result_float;
+
+    free(result);
+    free(fixed_point_float_base);
+    free(fixed_point_float_exponent);
     return result_float;
 }
 
@@ -763,6 +761,27 @@ float impl_custom_2(float base, float exponent)
 //    printf("Finished Test! Max Error: %.20f%%\n", max_error * 100);
 //}
 
+void time_trial()
+{
+    struct timespec c_start;
+    struct timespec c_finish;
+    timespec_get(&c_start, TIME_UTC);
+
+    powf(5154826.549471517f, 6.0f);
+
+    timespec_get(&c_finish, TIME_UTC);
+    
+    struct timespec my_start;
+    struct timespec my_finish;
+    timespec_get(&my_start, TIME_UTC);
+
+    impl_custom_2(2.0f, 2.0f);
+
+    timespec_get(&my_finish, TIME_UTC);
+
+    printf("C Time: %ld\nMy Time: %ld\n", c_finish.tv_nsec - c_start.tv_nsec, my_finish.tv_nsec - my_start.tv_nsec);
+}
+
 int main(int argc, char const *argv[])
 {
     //print_float(829.244568f);
@@ -786,20 +805,30 @@ int main(int argc, char const *argv[])
 
     //impl_custom_2(10.0f, 2.0f);
 
-    fixed_point_float_representation *one = convert_to_fixed_point(3.0f);
+    fixed_point_float_representation *one = convert_to_fixed_point(0.5f);
     fixed_point_float_representation *two = convert_to_fixed_point(2.0f);
     fixed_point_float_representation *result = fixed_point_float_mul(one, two);
+
     //print_fixed_point_float(result);
     //impl_custom_power_of_one_half(2.0f);
     //print_fixed_point_float(impl_custom_power_of_one_half(convert_to_fixed_point(0.5f)));
 
     //print_float(impl_custom_2(2.0f, 0.5f));
 
-    print_fixed_point_float_intern(two);
-    asm_left_shift_fixed_point_float(two);
-    print_fixed_point_float_intern(two);
+    fixed_point_float_representation *target = malloc(sizeof(fixed_point_float_representation));
+    target->very_high_bits = 0;
+    target->high_bits = 0;
+    target->middle_bits = 0;
+    target->low_bits = 0;
+    target->very_low_bits = 0;
+    //print_fixed_point_float_intern(one);
+    asm_impl_custom_power_of_one_half(one, target);
+    print_fixed_point_float_intern(one);
+    print_fixed_point_float_intern(target);
+    //print_fixed_point_float_intern(target)
 
     //asm_copy_fixed_point_float(two);
-
+    printf("%0.30f\n", powf(0.5f, 0.5f));
+    
     return 0;
 }

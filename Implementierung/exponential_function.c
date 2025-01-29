@@ -767,7 +767,7 @@ void time_trial(float base, float expo)
     struct timespec c_finish;
     timespec_get(&c_start, TIME_UTC);
 
-    powf(base, expo);
+    //powf(base, expo);
 
     timespec_get(&c_finish, TIME_UTC);
     
@@ -775,7 +775,7 @@ void time_trial(float base, float expo)
     struct timespec my_finish;
     timespec_get(&my_start, TIME_UTC);
 
-    impl_custom_2(base, expo);
+    float r = impl_custom_2(base, expo);
 
     timespec_get(&my_finish, TIME_UTC);
 
@@ -783,11 +783,12 @@ void time_trial(float base, float expo)
     struct timespec asm_finish;
     timespec_get(&asm_start, TIME_UTC);
 
-    asm_impl_custom_2(base, expo);
+    float r2 = asm_impl_custom_2(base, expo);
 
     timespec_get(&asm_finish, TIME_UTC);
 
-    printf("C Time: %ld\nMy Time: %ld\n", c_finish.tv_nsec - c_start.tv_nsec, my_finish.tv_nsec - my_start.tv_nsec, asm_finish.tv_nsec - asm_start.tv_nsec);
+    printf("C Time: %ld\nMy Time: %ld \nASM Time: %ld\n", c_finish.tv_nsec - c_start.tv_nsec, my_finish.tv_nsec - my_start.tv_nsec, asm_finish.tv_nsec - asm_start.tv_nsec);
+    printf("My Value:  %.30f\nASM Value: %.30f\n", r, r2);
 }
 
 int main(int argc, char const *argv[])
@@ -840,10 +841,10 @@ int main(int argc, char const *argv[])
     //printf("%f:\n\tSign: %d\n\tExponent: %d\n\tFraction: %d\n", -1.0f, sign, exponent, fraction);
     //print_float(f);
 
-    float r = asm_impl_custom_2(2.0f, 0.5f);
+    float r = asm_impl_custom_2(3.0f, 2.0f);
     print_float(r);
 
-    time_trial(2.0f, 2.0f);
+    time_trial(255.0f, 15.0f);
     //printf("%0.30f\n", r);
     //print_fixed_point_float_intern(one);
     //print_fixed_point_float_intern(target);

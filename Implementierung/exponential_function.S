@@ -36,8 +36,6 @@ asm_impl_custom_2:
     mov [rsp + 24], rcx
     mov [rsp + 32], rcx
 
-    jmp asm_impl_custom_2_third_loop_end
-
     mov r13, 1 // counter
     mov r12, [rsp + 56] // exponent middle bits
     shr r12, 32

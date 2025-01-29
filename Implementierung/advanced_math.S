@@ -5,6 +5,8 @@
 .global asm_impl_custom_power_of_one_half
 .global asm_impl_custom_multiple_power_of_two
 
+.equ MAX_SQRT_ITERATION, 20
+
 // void asm_impl_custom_sqrt_above_one(fixed_point_float_representation *fixed_point_float_target, fixed_point_float_representation *result);
 asm_impl_custom_sqrt_above_one:
     push r12
@@ -83,7 +85,7 @@ asm_impl_custom_sqrt_above_one_first_while_end:
 
 mov r12, 0 // counter
 asm_impl_custom_sqrt_above_one_for_loop_start:
-    cmp r12, 99
+    cmp r12, MAX_SQRT_ITERATION
     je asm_impl_custom_sqrt_above_one_for_loop_end
 
     //cmp r12, 3
@@ -246,7 +248,7 @@ asm_impl_custom_sqrt_below_one_first_while_end:
 
 mov r12, 0 // counter
 asm_impl_custom_sqrt_below_one_for_loop_start:
-    cmp r12, 99
+    cmp r12, MAX_SQRT_ITERATION
     je asm_impl_custom_sqrt_below_one_for_loop_end
 
     lea rdi, [rsp + 160] // top_ceiling

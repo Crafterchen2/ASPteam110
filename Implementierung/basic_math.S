@@ -52,8 +52,12 @@ asm_fixed_point_float_mul:
     push r14
     push r15
     push r15
-    sub rsp, 40
+    sub rsp, 64
     mov r14, rsp
+
+    mov [rsp + 40], rdi
+    mov [rsp + 48], rsi
+    mov [rsp + 56], rdx
 
     mov r13, 0 // Counter
     mov r12, [rsi + 16]
@@ -65,7 +69,6 @@ first_loop_start:
     test r12, 1
     jz first_loop_continue
 
-    
     push rdi
     push rsi
     push rdx
@@ -351,7 +354,7 @@ sixth_loop_continue:
 sixth_loop_end:
 
 
-    add rsp, 40
+    add rsp, 56
     pop r15
     pop r15
     pop r14

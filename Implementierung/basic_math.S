@@ -51,16 +51,17 @@ asm_fixed_point_float_mul:
     push r13
     push r14
     push r15
-    push r15
+    push rbx
     sub rsp, 64
     mov r14, rsp
+    mov rbx, rsi
 
     mov [rsp + 40], rdi
     mov [rsp + 48], rsi
     mov [rsp + 56], rdx
 
     mov r13, 0 // Counter
-    mov r12, [rsi + 16]
+    mov r12, [rbx + 16]
     shr r12, 32
 first_loop_start:    
     cmp r13, 32
@@ -69,35 +70,22 @@ first_loop_start:
     test r12, 1
     jz first_loop_continue
 
-    push rdi
-    push rsi
-    push rdx
     // rdi fixed_point_float
     // rsi times
     // rdx fixed_point_float_result
 
     // mov rdi, rdi
+    mov rdi, [rsp + 40]
     mov rsi, r13
     mov rdx, r14
     call asm_left_shift_fixed_point_float_copy
-
-    pop rdx
-    pop rsi
-    pop rdi
-
-    push rdi
-    push rsi
-    push rdx
+    
     // rdi first
     // rsi second
 
-    mov rdi, rdx
+    mov rdi, [rsp + 56]
     mov rsi, r14
     call asm_fixed_point_float_plus
-
-    pop rdx
-    pop rsi
-    pop rdi
     
 first_loop_continue:
     inc r13
@@ -106,9 +94,8 @@ first_loop_continue:
 
 first_loop_end:
 
-
     mov r13, 0 // Counter
-    mov r12, [rsi + 8]
+    mov r12, [rbx + 8]
 second_loop_start:    
     cmp r13, 64
     je second_loop_end
@@ -116,37 +103,23 @@ second_loop_start:
     test r12, 1
     jz second_loop_continue
 
-    
-    push rdi
-    push rsi
-    push rdx
     // rdi fixed_point_float
     // rsi times
     // rdx fixed_point_float_result
 
     // mov rdi, rdi
+    mov rdi, [rsp + 40]
     mov rsi, r13
     add rsi, 32
     mov rdx, r14
     call asm_left_shift_fixed_point_float_copy
 
-    pop rdx
-    pop rsi
-    pop rdi
-
-    push rdi
-    push rsi
-    push rdx
     // rdi first
     // rsi second
 
-    mov rdi, rdx
+    mov rdi, [rsp + 56]
     mov rsi, r14
     call asm_fixed_point_float_plus
-
-    pop rdx
-    pop rsi
-    pop rdi
     
 second_loop_continue:
     inc r13
@@ -155,9 +128,8 @@ second_loop_continue:
 
 second_loop_end:
 
-
     mov r13, 0 // Counter
-    mov r12, [rsi]
+    mov r12, [rbx]
 third_loop_start:    
     cmp r13, 64
     je third_loop_end
@@ -165,37 +137,23 @@ third_loop_start:
     test r12, 1
     jz third_loop_continue
 
-    
-    push rdi
-    push rsi
-    push rdx
     // rdi fixed_point_float
     // rsi times
     // rdx fixed_point_float_result
 
     // mov rdi, rdi
+    mov rdi, [rsp + 40]
     mov rsi, r13
     add rsi, 96
     mov rdx, r14
     call asm_left_shift_fixed_point_float_copy
 
-    pop rdx
-    pop rsi
-    pop rdi
-
-    push rdi
-    push rsi
-    push rdx
     // rdi first
     // rsi second
 
-    mov rdi, rdx
+    mov rdi, [rsp + 56]
     mov rsi, r14
     call asm_fixed_point_float_plus
-
-    pop rdx
-    pop rsi
-    pop rdi
     
 third_loop_continue:
     inc r13
@@ -205,7 +163,7 @@ third_loop_continue:
 third_loop_end:
 
     mov r13, 0 // Counter
-    mov r12, [rsi + 16]
+    mov r12, [rbx + 16]
     mov r15, 0b10000000000000000000000000000000 // mask
 fourth_loop_start:    
     cmp r13, 64
@@ -214,37 +172,23 @@ fourth_loop_start:
     test r12, r15
     jz fourth_loop_continue
 
-    
-    push rdi
-    push rsi
-    push rdx
     // rdi fixed_point_float
     // rsi times
     // rdx fixed_point_float_result
 
     // mov rdi, rdi
+    mov rdi, [rsp + 40]
     mov rsi, r13
     add rsi, 1
     mov rdx, r14
     call asm_right_shift_fixed_point_float_copy
 
-    pop rdx
-    pop rsi
-    pop rdi
-
-    push rdi
-    push rsi
-    push rdx
     // rdi first
     // rsi second
 
-    mov rdi, rdx
+    mov rdi, [rsp + 56]
     mov rsi, r14
     call asm_fixed_point_float_plus
-
-    pop rdx
-    pop rsi
-    pop rdi
     
 fourth_loop_continue:
     inc r13
@@ -255,7 +199,7 @@ fourth_loop_end:
 
 
     mov r13, 0 // Counter
-    mov r12, [rsi + 24]
+    mov r12, [rbx + 24]
     mov r15, 0b1000000000000000000000000000000000000000000000000000000000000000 // mask
 fifth_loop_start:    
     cmp r13, 64
@@ -264,37 +208,23 @@ fifth_loop_start:
     test r12, r15
     jz fifth_loop_continue
 
-    
-    push rdi
-    push rsi
-    push rdx
     // rdi fixed_point_float
     // rsi times
     // rdx fixed_point_float_result
 
     // mov rdi, rdi
+    mov rdi, [rsp + 40]
     mov rsi, r13
     add rsi, 33
     mov rdx, r14
     call asm_right_shift_fixed_point_float_copy
 
-    pop rdx
-    pop rsi
-    pop rdi
-
-    push rdi
-    push rsi
-    push rdx
     // rdi first
     // rsi second
 
-    mov rdi, rdx
+    mov rdi, [rsp + 56]
     mov rsi, r14
     call asm_fixed_point_float_plus
-
-    pop rdx
-    pop rsi
-    pop rdi
     
 fifth_loop_continue:
     inc r13
@@ -303,9 +233,8 @@ fifth_loop_continue:
 
 fifth_loop_end:
 
-
     mov r13, 0 // Counter
-    mov r12, [rsi + 32]
+    mov r12, [rbx + 32]
     mov r15, 0b1000000000000000000000000000000000000000000000000000000000000000 // mask
 sixth_loop_start:    
     cmp r13, 64
@@ -314,37 +243,23 @@ sixth_loop_start:
     test r12, r15
     jz sixth_loop_continue
 
-    
-    push rdi
-    push rsi
-    push rdx
     // rdi fixed_point_float
     // rsi times
     // rdx fixed_point_float_result
 
     // mov rdi, rdi
+    mov rdi, [rsp + 40]
     mov rsi, r13
     add rsi, 97
     mov rdx, r14
     call asm_right_shift_fixed_point_float_copy
 
-    pop rdx
-    pop rsi
-    pop rdi
-
-    push rdi
-    push rsi
-    push rdx
     // rdi first
     // rsi second
 
-    mov rdi, rdx
+    mov rdi, [rsp + 56]
     mov rsi, r14
     call asm_fixed_point_float_plus
-
-    pop rdx
-    pop rsi
-    pop rdi
     
 sixth_loop_continue:
     inc r13
@@ -353,9 +268,8 @@ sixth_loop_continue:
 
 sixth_loop_end:
 
-
-    add rsp, 56
-    pop r15
+    add rsp, 64
+    pop rbx
     pop r15
     pop r14
     pop r13

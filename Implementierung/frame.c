@@ -4,6 +4,7 @@
 #include "frame.h"
 #include <alloca.h>
 #include <ctype.h>
+#include <errno.h>
 #include <getopt.h>
 #include <math.h>
 #include <stddef.h>
@@ -12,6 +13,10 @@
 #include <stdlib.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+extern void gamma_correct(const uint8_t *img, size_t width, size_t height,
+                          float a, float b, float c, float gamma,
+                          uint8_t *result);
 
 #define PROG_PATH argv[0]
 
@@ -230,10 +235,64 @@ size_t readAsciiNumber() {
   } while (1);
 }
 
-uint8_t *readRaster(uint64_t n) {
-  // Reserviere n Speicher
-  // Lese
-  return NULL;
+/**
+ * Reads the data raster.
+ * @param n The number of bytes to read.
+ * @return A pointer to the read data array on success./n
+ * NULL if the memory could not be allocated. This can happen if the image is
+ * too big.
+ */
+uint8_t *readRaster(size_t n) {
+  errno = 0;
+  uint8_t *raster = malloc(n);
+  if (errno == 12)
+    return NULL;
+  for (size_t i = 0; i < n; i++) {
+    *raster = readNextByte();
+    raster++;
+  }
+  return raster - n;
+}
+
+/**
+ * Converts a number into its ascii representation base 10.
+ * @param n The number to be converted.
+ * @param l The pointer to the number of characters in the returned string.
+ * @return The ascii string representation of n.
+ */
+char *toAsciiNumber(size_t n, size_t *l) {
+  char *rv = calloc(20, sizeof(unsigned char));
+  rv += 19;
+  *rv = '0';
+  rv++;
+  do {
+    rv--;
+    *rv = (n % 10) + '0';
+    n /= 10;
+    (*l)++;
+  } while (n > 0 && *l < 20);
+  return rv;
+}
+
+/**
+ * Writes the data to the output file.
+ * @param width The width of the image to be written.
+ * @param height The height of the image to be written.
+ * @param raster The pointer to the raster data to be written.
+ */
+void writeToFile(size_t width, size_t height, uint8_t *raster) {
+  fwrite("P5\n", sizeof(unsigned char), 3, output);
+  size_t l = 0;
+  char *str = toAsciiNumber(width, &l);
+  fwrite(str, sizeof(unsigned char), l, output);
+  free(str - (20 - l));
+  l = 0;
+  fwrite(" ", sizeof(unsigned char), 1, output);
+  str = toAsciiNumber(height, &l);
+  fwrite(str, sizeof(unsigned char), l, output);
+  free(str - (20 - l));
+  fwrite("\n255\n", sizeof(unsigned char), 5, output);
+  fwrite(raster, sizeof(unsigned char) * 3, width * height, output);
 }
 
 /**
@@ -261,20 +320,30 @@ int start(char *path) {
   height = readAsciiNumber();
   readAsciiNumber(); // Read the max value, which we ignore (always 255 for us).
   // The next byte is already part of the raster
-  data = readRaster(width * height *
-                    3); //!!! this multiplication can get too big for even
-                        //! uint64_t! TODO: nach besserer Lösung gesucht werden.
-  // Now we need to call our function
-  // Then we write our modified raster to the *writeTo file
-  // Then we close, flush and free everything
-  return 0; // Then we're done!
   size_t mallocSize = width * height * 3;
-  if (!(mallocSize / (width * height) == 3 &&
-        mallocSize / (width * 3) == height &&
-        mallocSize / (height * 3) == width))
+  if (mallocSize > PTRDIFF_MAX || !(mallocSize / (width * height) == 3 &&
+                                    mallocSize / (width * 3) == height &&
+                                    mallocSize / (height * 3) == width)) {
+    printf("%s\n", "The supplied image has too many pixels. Please choose a "
+                   "smaller image.");
     return ERR_TOO_MANY_PIXELS;
+  }
+  data = readRaster(mallocSize);
+  if (data == NULL) {
+    printf("%s\n", "Not enough memory to convert the image. Please choose a "
+                   "smaller image.");
+    return ERR_TOO_MANY_PIXELS;
+  }
+  fclose(input);
+  uint8_t *out = malloc(mallocSize);
+  gamma_correct(data, width, height, coeffs.b, coeffs.b, coeffs.c, gammaValue,
+                out);
   if (output == NULL)
     output = fopen(path, "wb");
+  writeToFile(width, height, data);
+  free(out);
+  free(data);
+  fclose(output);
   return 0;
 }
 

@@ -1,3 +1,5 @@
+#pragma once
+
 #include "exponential_function.h"
 #include <stdint.h>
 

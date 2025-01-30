@@ -35,7 +35,7 @@ asm_impl_custom_sqrt_above_one:
 
     mov [rsp + 160], rcx
     mov [rsp + 168], rcx
-    mov rax, 8589934592 // 1.0
+    mov rax, 8589934592 // 2.0
     mov QWORD PTR [rsp + 176], rax
     mov [rsp + 184], rcx
     mov [rsp + 192], rcx
@@ -246,7 +246,7 @@ asm_impl_custom_sqrt_below_one_first_while_start:
 
 asm_impl_custom_sqrt_below_one_first_while_end:
 
-mov r12, 0 // counter
+    mov r12, 0 // counter
 asm_impl_custom_sqrt_below_one_for_loop_start:
     cmp r12, MAX_SQRT_ITERATION
     je asm_impl_custom_sqrt_below_one_for_loop_end

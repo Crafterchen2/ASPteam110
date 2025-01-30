@@ -298,7 +298,7 @@ void writeToFile(size_t width, size_t height, uint8_t *raster) {
   //{
     //fwrite(raster + (i), sizeof(uint8_t), 1, output);
   //}
-  fwrite(raster, sizeof(unsigned char), pixels, output);
+  fwrite(raster, pixels, 1, output);
 }
 
 void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {

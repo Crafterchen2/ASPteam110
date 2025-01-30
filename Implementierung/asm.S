@@ -124,7 +124,7 @@ ret
     addps xmm4, xmm2
 
     # check that a+b+c != 0
-    cvtss2si r9, xmm5
+    cvtss2si r9, xmm4
     cmp r9, 0
     je .err
 

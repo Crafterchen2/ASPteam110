@@ -293,15 +293,16 @@ void writeToFile(size_t width, size_t height, uint8_t *raster) {
   free(str - (20 - l));
   fwrite("\n255\n", sizeof(unsigned char), 5, output);
   uint64_t pixels = width * height;
-  for(uint64_t i = 0;i<pixels;i++)
-  {
-    fwrite(raster + (i * 3), sizeof(unsigned char), 1, output);
-  }
-  //fwrite(raster, sizeof(unsigned char) * 3, , output);
+  printf("%d\n", pixels);
+  //for(uint64_t i = 0;i<pixels;i++)
+  //{
+    //fwrite(raster + (i), sizeof(uint8_t), 1, output);
+  //}
+  fwrite(raster, sizeof(unsigned char), pixels, output);
 }
 
 void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
-  gamma_correct(data, width, height, coeffs.b, coeffs.b, coeffs.c, gammaValue,
+  gamma_correct(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
                 out);
 }
 
@@ -351,7 +352,7 @@ int start(char *path) {
   }
   printf("6\n");
   fclose(input);
-  uint8_t *out = malloc(mallocSize);
+  uint8_t *out = malloc(mallocSize / 3);
   callFunction(data, width, height, out);
   printf("7\n");
   if (output == NULL)

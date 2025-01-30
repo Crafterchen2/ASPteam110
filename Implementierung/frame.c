@@ -295,6 +295,11 @@ void writeToFile(size_t width, size_t height, uint8_t *raster) {
   fwrite(raster, sizeof(unsigned char) * 3, width * height, output);
 }
 
+void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
+  gamma_correct(data, width, height, coeffs.b, coeffs.b, coeffs.c, gammaValue,
+                out);
+}
+
 /**
  * Starts the chosen implementation with all configured parameters.
  * @param path The path to the input file as a string. The file pointed to may
@@ -336,8 +341,7 @@ int start(char *path) {
   }
   fclose(input);
   uint8_t *out = malloc(mallocSize);
-  gamma_correct(data, width, height, coeffs.b, coeffs.b, coeffs.c, gammaValue,
-                out);
+  callFunction(data, width, height, out);
   if (output == NULL)
     output = fopen(path, "wb");
   writeToFile(width, height, out);

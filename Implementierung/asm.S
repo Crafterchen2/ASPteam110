@@ -18,6 +18,8 @@ gamma_correct:
     push rdi
     push rsi
     push rdx
+    push rcx
+    push r12
     sub rsp, 16         # 
     movdqu [rsp], xmm0  # push xmm0
     sub rsp, 16             # 
@@ -39,6 +41,8 @@ gamma_correct:
     add rsp, 16             # 
     movdqu [rsp], xmm0  # pop xmm0
     add rsp, 16         # 
+    pop r12
+    pop rcx
     pop rdx
     pop rsi
     pop rdi
@@ -54,11 +58,17 @@ gamma_correct:
     # do actual correction
     .l2:
     movzx r9D, BYTE PTR [rcx]
-    cvtsi2ss xmm4, r9D
+    cvtsi2ss xmm0, r9D
 
+    push rax
+    push rbx
     push rdi
     push rsi
     push rdx
+    push rcx
+    push r12
+    push r13
+    push r14
     sub rsp, 16         # 
     movdqu [rsp], xmm0  # push xmm0
     sub rsp, 16             # 
@@ -71,7 +81,17 @@ gamma_correct:
     movdqu [rsp], xmm4  # push xmm4
 
     # call pow
+    mov r13, rcx
+    mov r12, 255
+    cvtsi2ss xmm5, r12
+    divss xmm0, xmm5
+    movsd xmm1, xmm3
     call asm_impl_custom_2
+    mov r12, 255
+    cvtsi2ss xmm4, r12
+    mulss xmm0, xmm4
+    cvtss2si rbx, xmm0
+    mov BYTE PTR [r13], bl
 
     movdqu [rsp], xmm4  # pop xmm4
     add rsp, 16         # 
@@ -82,10 +102,16 @@ gamma_correct:
     movdqu [rsp], xmm1      # pop xmm1 
     add rsp, 16             # 
     movdqu [rsp], xmm0  # pop xmm0
-    add rsp, 16         # 
+    add rsp, 16         #
+    pop r14
+    pop r13
+    pop r12
+    pop rcx
     pop rdx
     pop rsi
     pop rdi
+    pop rbx
+    pop rax
 
 
     .l2end:
@@ -95,9 +121,9 @@ gamma_correct:
     # do the loop
     sub rax, 1 
     jnc .l2 # if rax was 0 we need to decrement rdx
-    sub rdx, 1
-    jnc .l2 # if rdx was 0 we are done
-
+    //sub rdx, 1
+    //jnc .l2 # if rdx was 0 we are done
+    jmp .ende
     .error:
     mov rax, -1
     .ende:
@@ -180,6 +206,7 @@ ret
     sub rdx, 1
     jnc .l1 # if rdx was 0 we are done
 
+    mov rax, 0
     jmp .end
     .err:
     mov rax, -1

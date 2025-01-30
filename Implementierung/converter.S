@@ -152,6 +152,24 @@ asm_convert_to_fixed_point:
     mov r13, [rsp + 8] // exponent
     mov r14, [rsp] // fraction
 
+    mov r15, r12
+    add r15, r13
+    add r15, r14
+    cmp r15, 0
+    jne asm_convert_to_fixed_point_normal
+
+    xor rcx, rcx
+    mov [rbx + 16], rcx
+    add rsp, 32
+
+    pop r14
+    pop r13
+    pop r12
+    pop rbx
+    pop r15
+    ret
+
+asm_convert_to_fixed_point_normal:
     sub r13, 127
     shl r14, 9
     add [rbx + 16], r14

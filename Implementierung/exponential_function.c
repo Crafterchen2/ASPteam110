@@ -365,6 +365,12 @@ float convert_to_normal_float(fixed_point_float_representation* fixed_point_floa
     // Records the Shift that needed to be done, to align the float
     int shifts = 0;
 
+    uint64_t isZero = copy->very_high_bits | copy->high_bits | copy->middle_bits | copy->low_bits | copy->very_low_bits;
+    if(isZero == 0)
+    {
+        return 0;
+    }
+
     // Checks if none of the high 160 Bits are set
     while(need_left_shift(copy))
     {
@@ -405,6 +411,10 @@ fixed_point_float_representation* convert_to_fixed_point(float f)
     int fraction_original = 0;
 
     deconstruct_float(f, &sign, &exponent_original, &fraction_original);
+
+    if((sign == 0) && (exponent_original == 0) && (fraction_original == 0))
+        return fixed_point_float;
+
     exponent_original -= 127;
 
     // In the IEEE 754 standard the 2^0 bit is always set in the standard and so not encoded in the bits

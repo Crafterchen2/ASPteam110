@@ -1,15 +1,17 @@
-all: FORCE
+all: FORCE build run
+
+build: FORCE
 	gcc -O0 -g -std=c17 -c *.S
 	gcc -O0 -g -std=c17 -c *.c
 	gcc -O0 -g -std=c17 -o asp *.o
+
+run: FORCE
+	./asp -o ../test-out.pgm --coeffs 0.5,0.5,0.5 --gamma 0.0 ../examples/fletching_table_side.ppm	
 
 frame: FORCE
 	gcc -std=c17 -g -Wall -O0 -c asm.S -o asm.o
 	gcc -std=c17 -g -Wall -O0 -c frame.c -o frame.o
 	gcc -g -Wall -o frame asm.o frame.o
-
-run: frame
-	./frame
 
 test: frame
 	./frame test.ppm -o test_out.ppm

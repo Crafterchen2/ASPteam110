@@ -71,7 +71,7 @@ gamma_correct:
     movdqu [rsp], xmm4  # push xmm4
 
     # call pow
-    call myPow
+    call asm_impl_custom_2
 
     movdqu [rsp], xmm4  # pop xmm4
     add rsp, 16         # 

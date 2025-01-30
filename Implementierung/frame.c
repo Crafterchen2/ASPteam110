@@ -206,10 +206,10 @@ int prepCoef(char *str) {
  * Returns The next relevant byte from the input file and ignores comments.
  * @return The read byte. for further details see man fread(3).
  * */
-unsigned char readNextByte() {
+unsigned char readNextByte(unsigned char check_for_comments) {
   unsigned char *rv = alloca(sizeof(unsigned char));
   fread(rv, sizeof(unsigned char), 1, input);
-  if (*rv != '#')
+  if ((!check_for_comments) || (*rv != '#'))
     return *rv;
   do {
     fread(rv, sizeof(unsigned char), 1, input);
@@ -227,7 +227,7 @@ size_t readAsciiNumber() {
   *rv = 0x0;
   unsigned char read = 0;
   do {
-    read = readNextByte();
+    read = readNextByte(1);
     if (!isdigit(read))
       return *rv;
     *rv *= 10;
@@ -248,7 +248,7 @@ uint8_t *readRaster(size_t n) {
   if (errno == 12)
     return NULL;
   for (size_t i = 0; i < n; i++) {
-    *raster = readNextByte();
+    *raster = readNextByte(0);
     raster++;
   }
   return raster - n;
@@ -292,7 +292,12 @@ void writeToFile(size_t width, size_t height, uint8_t *raster) {
   fwrite(str, sizeof(unsigned char), l, output);
   free(str - (20 - l));
   fwrite("\n255\n", sizeof(unsigned char), 5, output);
-  fwrite(raster, sizeof(unsigned char) * 3, width * height, output);
+  uint64_t pixels = width * height;
+  for(uint64_t i = 0;i<pixels;i++)
+  {
+    fwrite(raster + (i * 3), sizeof(unsigned char), 1, output);
+  }
+  //fwrite(raster, sizeof(unsigned char) * 3, , output);
 }
 
 void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
@@ -312,12 +317,16 @@ void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
  * */
 int start(char *path) {
   input = fopen(path, (output == NULL) ? "rb+" : "rb");
+  printf("1\n");
   printf("Selecting input file at \"%s\"\n", path);
+  printf("2\n");
   size_t width, height;
   uint8_t *data;
-  readNextByte(); // Read first char of magic number
-  readNextByte(); // Read second char of magic number
-  readNextByte(); // Read Whitespace after magic number
+  printf("3\n");
+  readNextByte(1); // Read first char of magic number
+  readNextByte(1); // Read second char of magic number
+  readNextByte(1); // Read Whitespace after magic number
+  printf("4\n");
   // We can do this, since every valid magic number has exactly two chars
   // followed by a whitespace. We ignore invalid files. Also, we ignore this,
   // because this magic number is always "P6" for us.
@@ -325,6 +334,7 @@ int start(char *path) {
   height = readAsciiNumber();
   readAsciiNumber(); // Read the max value, which we ignore (always 255 for us).
   // The next byte is already part of the raster
+  printf("5\n");
   size_t mallocSize = width * height * 3;
   if (mallocSize > PTRDIFF_MAX || !(mallocSize / (width * height) == 3 &&
                                     mallocSize / (width * 3) == height &&
@@ -339,9 +349,11 @@ int start(char *path) {
                    "smaller image.");
     return ERR_TOO_MANY_PIXELS;
   }
+  printf("6\n");
   fclose(input);
   uint8_t *out = malloc(mallocSize);
   callFunction(data, width, height, out);
+  printf("7\n");
   if (output == NULL)
     output = fopen(path, "wb");
   writeToFile(width, height, out);

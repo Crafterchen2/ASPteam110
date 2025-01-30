@@ -7,6 +7,7 @@
 #include <math.h>
 
 extern float impl_custom_2_v2(float base, float exponent);
+extern float impl_custom_2_v3(float base, float exponent);
 
 // Shift the Bits of the given Fixed Point Float one bit to the right
 void right_shift_fixed_point_float(fixed_point_float_representation* fixed_point_float)
@@ -765,6 +766,14 @@ float impl_custom_2(float base, float exponent)
 
 void time_trial(float base, float expo)
 {
+    struct timespec my_v3_start;
+    struct timespec my_v3_finish;
+    timespec_get(&my_v3_start, TIME_UTC);
+
+    float r4 = impl_custom_2_v3(base, expo);
+
+    timespec_get(&my_v3_finish, TIME_UTC);
+    
     struct timespec my_v2_start;
     struct timespec my_v2_finish;
     timespec_get(&my_v2_start, TIME_UTC);
@@ -789,8 +798,8 @@ void time_trial(float base, float expo)
 
     timespec_get(&asm_finish, TIME_UTC);
 
-    printf("My V2 Time: %ld\nMy Time: %ld \nASM Time: %ld\n", my_v2_finish.tv_nsec - my_v2_start.tv_nsec, my_finish.tv_nsec - my_start.tv_nsec, asm_finish.tv_nsec - asm_start.tv_nsec);
-    printf("My V2 Time: %.30f\nMy Value:  %.30f\nASM Value: %.30f\n",r3,  r, r2);
+    printf("My V3 Time: %ld\nMy V2 Time: %ld\nMy Time: %ld \nASM Time: %ld\n", my_v3_finish.tv_nsec - my_v3_start.tv_nsec, my_v2_finish.tv_nsec - my_v2_start.tv_nsec, my_finish.tv_nsec - my_start.tv_nsec, asm_finish.tv_nsec - asm_start.tv_nsec);
+    printf("My V3 Value: %.30f\nMy V2 Value: %.30f\nMy Value:  %.30f\nASM Value: %.30f\n", r4, r3, r, r2);
 }
 
 int main(int argc, char const *argv[])

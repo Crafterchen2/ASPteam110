@@ -1,4 +1,4 @@
 Implementierung/frame
-Implementierung/frame.S
-Implementierung/frame.o
-Implementierung/asm.o
+Implementierung/asp
+Implementierung/*.o
+Implementierung/exponential_function

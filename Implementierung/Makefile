@@ -1,3 +1,8 @@
+all: FORCE
+	gcc -O0 -g -std=c17 -c *.S
+	gcc -O0 -g -std=c17 -c *.c
+	gcc -O0 -g -std=c17 -o asp *.o
+
 frame: FORCE
 	gcc -std=c17 -g -Wall -O0 -c asm.S -o asm.o
 	gcc -std=c17 -g -Wall -O0 -c frame.c -o frame.o

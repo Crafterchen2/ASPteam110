@@ -5,7 +5,7 @@
 extern void gamma_correct(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result);
 extern float myPow(float a, float b);
 
-int main() {
+int main_other_old() {
     printf("Starting the Program...\n");
     // prepare arguments
         // create a test "image" (using img from https://en.wikipedia.org/wiki/Netpbm)

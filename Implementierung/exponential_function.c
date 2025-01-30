@@ -802,7 +802,7 @@ void time_trial(float base, float expo)
     printf("My V3 Value: %.30f\nMy V2 Value: %.30f\nMy Value:  %.30f\nASM Value: %.30f\n", r4, r3, r, r2);
 }
 
-int main(int argc, char const *argv[])
+int main_old(int argc, char const *argv[])
 {
     //print_float(829.244568f);
     //print_float(687646.562500f);

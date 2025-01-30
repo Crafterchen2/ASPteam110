@@ -177,7 +177,7 @@ int prepGamma(char *str) {
   float f;
   if (sscanf(str, "%f", &f) != 1)
     return ERR_ARG_INVALID;
-  if (f == NAN || f < 0)
+  if (isnan(f) || f < 0)
     return ERR_ARG_INVALID;
   gammaValue = f;
   printf("Selecting gamma %f\n", gammaValue);
@@ -194,6 +194,8 @@ int prepGamma(char *str) {
 int prepCoef(char *str) {
   float aDummy, bDummy, cDummy;
   if (sscanf(str, "%f,%f,%f", &aDummy, &bDummy, &cDummy) != 3)
+    return ERR_ARG_INVALID;
+  if (isnan(aDummy) || isnan(bDummy) || isnan(cDummy))
     return ERR_ARG_INVALID;
   coeffs.a = aDummy;
   coeffs.b = bDummy;

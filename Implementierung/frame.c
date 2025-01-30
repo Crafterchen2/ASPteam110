@@ -293,7 +293,6 @@ void writeToFile(size_t width, size_t height, uint8_t *raster) {
   free(str - (20 - l));
   fwrite("\n255\n", sizeof(unsigned char), 5, output);
   uint64_t pixels = width * height;
-  printf("%d\n", pixels);
   //for(uint64_t i = 0;i<pixels;i++)
   //{
     //fwrite(raster + (i), sizeof(uint8_t), 1, output);

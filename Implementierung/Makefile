@@ -1,9 +1,11 @@
+
+
 all: FORCE build run
 
 build: FORCE
-	gcc -O0 -g -std=c17 -c *.S
-	gcc -O0 -g -std=c17 -c *.c
-	gcc -O0 -g -std=c17 -o asp *.o
+	/usr/bin/gcc-11 -O0 -g -std=c17 -c *.S
+	/usr/bin/gcc-11 -O0 -g -std=c17 -c *.c
+	/usr/bin/gcc-11 -O0 -g -std=c17 -o asp *.o
 
 run: FORCE
 	./asp -o ../test-out.pgm --coeffs 0.5,0.5,0.5 --gamma 0.0 ../examples/fletching_table_side.ppm	

@@ -49,7 +49,7 @@ unsigned int implNum = 0;
 unsigned int benchmark = 0;
 
 /**
- * The gamma value to use. Valid values are gamma >= 0 and +inf. NaN is
+ * The gamma value to use. Valid values are gamma >= 0. +INF and NaN are
  * invalid.\n 0.0f = (default if omitted)\n n = (when --gamma n)
  */
 float gammaValue = 0.0f;
@@ -95,7 +95,7 @@ void printHelp(const char advanced) {
   printf("--coeffs <a>,<b>,<c> | Overrides the default coefficients for the "
          "conversion. <a>, <b> and <c> are all floating point numbers.\n");
   printf("--gamma <float>      | Overrides the default gamma value for the "
-         "conversion. <float> must be 0, a positive number or infinity.\n");
+         "conversion. <float> must be 0 or a positive number.\n");
 }
 
 /**
@@ -177,7 +177,7 @@ int prepGamma(char *str) {
   float f;
   if (sscanf(str, "%f", &f) != 1)
     return ERR_ARG_INVALID;
-  if (isnan(f) || f < 0)
+  if (isnan(f) || isinf(f) || f < 0)
     return ERR_ARG_INVALID;
   gammaValue = f;
   printf("Selecting gamma %f\n", gammaValue);
@@ -405,7 +405,7 @@ int main(const int argc, char *argv[]) {
 
     case 'g':
       if ((err = prepGamma(optarg))) {
-        printf("Invalid gamma arg: Needs to be a positive float or +INF, but "
+        printf("Invalid gamma arg: Needs to be a positive float, but "
                "was: %s\n",
                optarg);
         exit(err);

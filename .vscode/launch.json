@@ -8,8 +8,13 @@
             "name": "(gdb) Launch",
             "type": "cppdbg",
             "request": "launch",
-            "program": "${workspaceFolder}/Implementierung/test",
-            "args": [],
+            "program": "${workspaceFolder}/Implementierung/asp",
+            "args": [ 
+                "-o", "../test-out.pgm",
+                "--coeffs", "0.5,0.5,0.5",
+                "--gamma", "0.0",
+                "../examples/fletching_table_side.ppm"
+            ],
             "stopAtEntry": false,
             "cwd": "${workspaceFolder}/Implementierung",
             "environment": [],

@@ -316,7 +316,12 @@ void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
  * file.
  * */
 int start(char *path) {
-  input = fopen(path, (output == NULL) ? "rb+" : "rb");
+  input = fopen(path, "rb");
+  if (input == NULL) {
+    printf("Invalid Input file: Needs to be a path to a readable file, "
+           "but was: %s\n", path);
+    return ERR_IN_FILE;
+  }
   printf("1\n");
   printf("Selecting input file at \"%s\"\n", path);
   printf("2\n");
@@ -356,6 +361,11 @@ int start(char *path) {
   printf("7\n");
   if (output == NULL)
     output = fopen(path, "wb");
+  if (output == NULL) {
+    printf("Invalid Input file: Needs to be a path to a writable file, "
+           "but was: %s\n. Try selecting a different file of choose a "
+           "dedicated output file using \"-o path/to/file\".", path);
+  }
   writeToFile(width, height, out);
   free(out);
   free(data);

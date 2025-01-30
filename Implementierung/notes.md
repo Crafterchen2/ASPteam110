@@ -9,3 +9,7 @@
 - [ ] Code Grob Verstehen
 - [ ] Präsentation anfertigen
 - [ ] Abgabe
+# Bekannte bugs
+- [X] frame: nicht existente Dateien sorgen für SegFault, Weil keine Protection
+- [X] frame: während readRaster keine Comment checks
+

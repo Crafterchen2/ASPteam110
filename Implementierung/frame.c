@@ -39,10 +39,11 @@ typedef void (*gamma_correct_signature)(const uint8_t*, size_t, size_t, float, f
 #define ARG_COEFFS "--coeffs"
 #define ARG_GAMMA "--gamma"
 
-#define ERR_IN_FILE 2
-#define ERR_OUT_FILE 3
-#define ERR_ARG_INVALID 4
-#define ERR_TOO_MANY_PIXELS 5
+//Specific numbers where useful during development; using EXIT_FAILURE for production.
+#define ERR_IN_FILE EXIT_FAILURE // 2
+#define ERR_OUT_FILE EXIT_FAILURE // 3
+#define ERR_ARG_INVALID EXIT_FAILURE // 4
+#define ERR_TOO_MANY_PIXELS EXIT_FAILURE // 5
 
 /**
  * The implementation to use.\n
@@ -440,7 +441,7 @@ int start(char *path) {
   free(out);
   free(data);
   fclose(output);
-  return 0;
+  return EXIT_SUCCESS;
 }
 
 extern void time_trial(float base, float expo);

@@ -8,7 +8,7 @@ build: FORCE
 	gcc -O0 -g -std=c17 -o asp *.o
 
 run: FORCE
-	./asp -o ../test-out.pgm --coeffs 0.5,0.5,0.5 --gamma 0.0 ../examples/fletching_table_side.ppm	
+	./asp -o ../test-out.pgm --coeffs 0.5,0.5,0.5 --gamma 10 ../examples/sailboat.ppm	
 
 frame: FORCE
 	gcc -std=c17 -g -Wall -O0 -c asm.S -o asm.o

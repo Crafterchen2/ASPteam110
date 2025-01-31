@@ -26,6 +26,8 @@ extern void gamma_correct_V2(const uint8_t *img, size_t width, size_t height,
                           float a, float b, float c, float gamma,
                           uint8_t *result); 
 
+typedef void (*gamma_correct_signature)(const uint8_t*, size_t, size_t, float, float, float, float, uint8_t*);
+
 #define PROG_PATH argv[0]
 
 #define ARG_H "-h"
@@ -308,11 +310,19 @@ void writeToFile(size_t width, size_t height, uint8_t *raster) {
   fwrite(raster, pixels, 1, output);
 }
 
+void doBenchmark(gamma_correct_signature gc, uint8_t *data, size_t width, size_t height, uint8_t *out) {
+  printf("enter with gc:%p; data:%p(%lu); width:%p(%lu); height:%p(%lu); out:%p(%lu)\n", gc, data, *data, &width, width, &height, height, out, *out);
+  printf("using also c.a:%p(%f); c.b:%p(%f); c.c:%p(%f); g:%p(%f)\n", &coeffs.a, coeffs.a, &coeffs.b, coeffs.b, &coeffs.c, coeffs.c, &gammaValue, gammaValue);
+  gc(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue, out);
+  printf("exit\n");
+}
+
 void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
   switch (implNum) {
     case 0 :
-      gamma_correct(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
-                    out);
+      doBenchmark(gamma_correct, data, width, height, out);
+      //gamma_correct(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
+      //              out);
       break;
     case 1 :
       gamma_correct_V1(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,

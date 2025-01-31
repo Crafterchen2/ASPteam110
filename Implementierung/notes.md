@@ -1,7 +1,7 @@
 # TODO
-- [ ] Alles zusammenführen
-- [ ] Bug fixes
-- [ ] Edge case testing
+- [X] Alles zusammenführen
+- [X] Bug fixes
+- [X] Edge case testing
 - [ ] Benchmarking System
 - [ ] Benchmarking Bug fixes
 - [ ] Benchmark Data sammeln

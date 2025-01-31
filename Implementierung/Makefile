@@ -1,4 +1,5 @@
-
+inputfile = ../examples/export_8.ppm
+gamma = 1.0
 
 all: FORCE build run
 
@@ -8,7 +9,14 @@ build: FORCE
 	gcc -O0 -g -std=c17 -o asp *.o
 
 run: FORCE
-	./asp -o ../test-out.pgm --coeffs 0.5,0.5,0.5 --gamma 10 ../examples/sailboat.ppm	
+# for sRGB color space
+	./asp -o ../test-out-1.pgm --coeffs 0.2126,0.7152,0.0722 --gamma $(gamma) $(inputfile)
+# for PAL color encoding	
+	./asp -o ../test-out-2.pgm --coeffs 0.299,0.587,0.114 --gamma $(gamma) $(inputfile)
+# for HDTV
+	./asp -o ../test-out-3.pgm --coeffs 0.2126,0.7152,0.0722 --gamma $(gamma) $(inputfile)
+# for HDR	
+	./asp -o ../test-out-4.pgm --coeffs 0.2627,0.6780,0.0593 --gamma $(gamma) $(inputfile)
 
 frame: FORCE
 	gcc -std=c17 -g -Wall -O0 -c asm.S -o asm.o

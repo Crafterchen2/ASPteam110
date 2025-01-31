@@ -1,6 +1,6 @@
 inputfile = ../examples/export_8.ppm
 gamma = 1.0
-opt = O0
+opt = O2
 
 all: FORCE build run
 

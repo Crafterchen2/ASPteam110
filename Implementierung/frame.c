@@ -328,13 +328,15 @@ void doBenchmark(gamma_correct_signature gc, uint8_t *data, size_t width, size_t
   int i = 1;
   do
   {
-    clock_gettime(CLOCK_MONOTONIC, &start);
+    timespec_get(&start, TIME_UTC);
     gc(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue, out);
-    clock_gettime(CLOCK_MONOTONIC, &end);
+    timespec_get(&end, TIME_UTC);
     finalTime += end.tv_sec- start.tv_sec + 1e-9 * (end.tv_nsec- start.tv_nsec);
-    printf("%d / %d Benchmarks complete.\r", i, benchmark + i - 1);
+    sleep(1);
+    i++;
   } while (--benchmark);
-  printf("\nBenchmarking %d times took %f seconds, the average being %f seconds.\n", i, finalTime, finalTime / i);
+  double avg = finalTime / (i - 1);
+  printf("\nBenchmarking %d times took %.9f seconds, the average being %.9f seconds (%.0f nanoseconds).\n", i - 1, finalTime, avg, avg * 1e+9);
 }
 
 void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {

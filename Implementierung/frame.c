@@ -18,6 +18,14 @@ extern void gamma_correct(const uint8_t *img, size_t width, size_t height,
                           float a, float b, float c, float gamma,
                           uint8_t *result);
 
+extern void gamma_correct_V2(const uint8_t *img, size_t width, size_t height,
+                          float a, float b, float c, float gamma,
+                          uint8_t *result); 
+
+extern void gamma_correct_V3(const uint8_t *img, size_t width, size_t height,
+                          float a, float b, float c, float gamma,
+                          uint8_t *result); 
+
 #define PROG_PATH argv[0]
 
 #define ARG_H "-h"
@@ -299,7 +307,7 @@ void writeToFile(size_t width, size_t height, uint8_t *raster) {
 }
 
 void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
-  gamma_correct(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
+  gamma_correct_V3(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
                 out);
 }
 

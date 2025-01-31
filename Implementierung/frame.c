@@ -126,6 +126,8 @@ int prepImpl(char *str) {
   if (checkForUInt(str))
     return ERR_ARG_INVALID;
   implNum = strtoul(str, 0L, 10); // not atoi because of errors
+  if (implNum < 0 || implNum > 2)
+    return ERR_ARG_INVALID;
   printf("Selecting implementation #%d\n", implNum);
   return 0;
 }
@@ -299,8 +301,23 @@ void writeToFile(size_t width, size_t height, uint8_t *raster) {
 }
 
 void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
-  gamma_correct(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
-                out);
+  switch (implNum) {
+    case 0 :
+      gamma_correct(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
+                    out);
+      break;
+    case 1 :
+      gamma_correct_V1(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
+                       out);
+      break;
+    case 2 :
+      gamma_correct_V2(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
+                       out);
+      break;
+    default:
+      printf("Unknown implementation. Please enter 0, 1 or 2. (was: %d)\n", implNum);
+      exit(ERR_ARG_INVALID);
+  }
 }
 
 /**
@@ -423,9 +440,7 @@ int main(const int argc, char *argv[]) {
 
     case 'V':
       if ((err = prepImpl(optarg))) {
-        printf("Invalid implementation arg: Needs to be a positive whole "
-               "number, but was: %s\n",
-               optarg);
+        printf("Unknown implementation. Please enter 0, 1 or 2. (was: %s)\n", optarg);
         exit(err);
       }
       break;

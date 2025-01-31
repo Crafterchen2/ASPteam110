@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <time.h>
 
 extern void gamma_correct(const uint8_t *img, size_t width, size_t height,
                           float a, float b, float c, float gamma,
@@ -312,26 +313,40 @@ void writeToFile(size_t width, size_t height, uint8_t *raster) {
 }
 
 void doBenchmark(gamma_correct_signature gc, uint8_t *data, size_t width, size_t height, uint8_t *out) {
-  printf("enter with gc:%p; data:%p(%lu); width:%p(%lu); height:%p(%lu); out:%p(%lu)\n", gc, data, *data, &width, width, &height, height, out, *out);
-  printf("using also c.a:%p(%f); c.b:%p(%f); c.c:%p(%f); g:%p(%f)\n", &coeffs.a, coeffs.a, &coeffs.b, coeffs.b, &coeffs.c, coeffs.c, &gammaValue, gammaValue);
-  gc(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue, out);
-  printf("exit\n");
+  if (!benchmark) {
+    gc(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue, out);
+    return;
+  }
+  // Now benchamrk is at least 1
+  double finalTime = 0.0;
+  struct timespec start, end;
+  if (benchmark == 1) {
+    printf("%s\n", "Starting to benchmark once...");
+  } else {
+    printf("Starting to benchmark %d times...\n", benchmark);
+  }
+  int i = 1;
+  do
+  {
+    clock_gettime(CLOCK_MONOTONIC, &start);
+    gc(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue, out);
+    clock_gettime(CLOCK_MONOTONIC, &end);
+    finalTime += end.tv_sec- start.tv_sec + 1e-9 * (end.tv_nsec- start.tv_nsec);
+    printf("%d / %d Benchmarks complete.\r", i, benchmark + i - 1);
+  } while (--benchmark);
+  printf("\nBenchmarking %d times took %f seconds, the average being %f seconds.\n", i, finalTime, finalTime / i);
 }
 
 void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
   switch (implNum) {
     case 0 :
       doBenchmark(gamma_correct, data, width, height, out);
-      //gamma_correct(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
-      //              out);
       break;
     case 1 :
-      gamma_correct_V1(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
-                       out);
+      doBenchmark(gamma_correct_V1, data, width, height, out);
       break;
     case 2 :
-      gamma_correct_V2(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue,
-                       out);
+      doBenchmark(gamma_correct_V2, data, width, height, out);
       break;
     default:
       printf("Unknown implementation. Please enter 0, 1 or 2. (was: %d)\n", implNum);
@@ -412,11 +427,6 @@ extern void time_trial(float base, float expo);
  * ERR_IN_FILE if an issue occured related to the input file.
  */
 int main(const int argc, char *argv[]) {
-  //time_trial(0.5f, 0.2126f);
-  //time_trial(0.5f, 0.7152f);
-  //time_trial(0.5f, 0.0722f);
-  //return 0;
-  
   if (argc < 2) {
     printHelp(0);
     exit(EXIT_FAILURE);

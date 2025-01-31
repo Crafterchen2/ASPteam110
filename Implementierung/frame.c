@@ -389,6 +389,8 @@ int start(char *path) {
   return 0;
 }
 
+extern void time_trial(float base, float expo);
+
 /**
  * The main function.
  * @param argc Argument count.
@@ -399,6 +401,11 @@ int start(char *path) {
  * ERR_IN_FILE if an issue occured related to the input file.
  */
 int main(const int argc, char *argv[]) {
+  time_trial(0.5f, 0.2126f);
+  //time_trial(0.5f, 0.7152f);
+  //time_trial(0.5f, 0.0722f);
+  return 0;
+  
   if (argc < 2) {
     printHelp(0);
     exit(EXIT_FAILURE);

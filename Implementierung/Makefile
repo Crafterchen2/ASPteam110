@@ -1,12 +1,13 @@
 inputfile = ../examples/export_8.ppm
 gamma = 1.0
+opt = O3
 
 all: FORCE build run
 
 build: FORCE
-	gcc -O0 -g -std=c17 -c *.S
-	gcc -O0 -g -std=c17 -c *.c
-	gcc -O0 -g -std=c17 -o asp *.o
+	gcc -$(opt) -g -std=c17 -c *.S
+	gcc -$(opt) -g -std=c17 -c *.c
+	gcc -$(opt) -g -std=c17 -o asp *.o
 
 run: FORCE
 # for sRGB color space

@@ -6,8 +6,8 @@
 #include <time.h>
 #include <math.h>
 
-extern float impl_custom_2_v2(float base, float exponent);
-extern float impl_custom_2_v3(float base, float exponent);
+extern float impl_custom_2_V1(float base, float exponent);
+extern float impl_custom_2_V2(float base, float exponent);
 
 // Shift the Bits of the given Fixed Point Float one bit to the right
 void right_shift_fixed_point_float(fixed_point_float_representation* fixed_point_float)
@@ -37,8 +37,8 @@ void right_shift_fixed_point_float(fixed_point_float_representation* fixed_point
         need_very_low_add = 1;
     fixed_point_float->low_bits = fixed_point_float->low_bits >> 1;
 
-    if((fixed_point_float->very_low_bits & 1) == 1)
-        printf("Bits shifted Right out of Float!\n");
+    //if((fixed_point_float->very_low_bits & 1) == 1)
+        //printf("Bits shifted Right out of Float!\n");
     fixed_point_float->very_low_bits = fixed_point_float->very_low_bits >> 1;
 
     // Add the Bits that been shited out of
@@ -65,8 +65,8 @@ void left_shift_fixed_point_float(fixed_point_float_representation* fixed_point_
     
     // Shifting the Bits starting with the lowest bits
     
-    if((fixed_point_float->very_high_bits & 0x8000000000000000) == 0x8000000000000000) // Checks if a bit is going to be shifted out
-        printf("Bits shifted Left out of Float!\n");
+    //if((fixed_point_float->very_high_bits & 0x8000000000000000) == 0x8000000000000000) // Checks if a bit is going to be shifted out
+        //printf("Bits shifted Left out of Float!\n");
     fixed_point_float->very_high_bits = fixed_point_float->very_high_bits << 1;
 
     if((fixed_point_float->high_bits & 0x8000000000000000) == 0x8000000000000000)
@@ -776,21 +776,21 @@ float impl_custom_2(float base, float exponent)
 
 void time_trial(float base, float expo)
 {
-    struct timespec my_v3_start;
-    struct timespec my_v3_finish;
-    timespec_get(&my_v3_start, TIME_UTC);
-
-    float r4 = impl_custom_2_v3(base, expo);
-
-    timespec_get(&my_v3_finish, TIME_UTC);
-    
     struct timespec my_v2_start;
     struct timespec my_v2_finish;
     timespec_get(&my_v2_start, TIME_UTC);
 
-    float r3 = impl_custom_2_v2(base, expo);
+    float r2 = impl_custom_2_V2(base, expo);
 
     timespec_get(&my_v2_finish, TIME_UTC);
+    
+    struct timespec my_v1_start;
+    struct timespec my_v1_finish;
+    timespec_get(&my_v1_start, TIME_UTC);
+
+    float r1 = impl_custom_2_V1(base, expo);
+
+    timespec_get(&my_v1_finish, TIME_UTC);
     
     struct timespec my_start;
     struct timespec my_finish;
@@ -804,12 +804,12 @@ void time_trial(float base, float expo)
     struct timespec asm_finish;
     timespec_get(&asm_start, TIME_UTC);
 
-    float r2 = asm_impl_custom_2(base, expo);
+    float asmr = asm_impl_custom_2(base, expo);
 
     timespec_get(&asm_finish, TIME_UTC);
 
-    printf("My V3 Time: %ld\nMy V2 Time: %ld\nMy Time: %ld \nASM Time: %ld\n", my_v3_finish.tv_nsec - my_v3_start.tv_nsec, my_v2_finish.tv_nsec - my_v2_start.tv_nsec, my_finish.tv_nsec - my_start.tv_nsec, asm_finish.tv_nsec - asm_start.tv_nsec);
-    printf("My V3 Value: %.30f\nMy V2 Value: %.30f\nMy Value:  %.30f\nASM Value: %.30f\n", r4, r3, r, r2);
+    printf("My V2 Time: %ld\nMy V1 Time: %ld\nMy Time:    %ld \nASM Time:   %ld\n", my_v2_finish.tv_nsec - my_v2_start.tv_nsec, my_v1_finish.tv_nsec - my_v1_start.tv_nsec, my_finish.tv_nsec - my_start.tv_nsec, asm_finish.tv_nsec - asm_start.tv_nsec);
+    printf("My V2 Value: %.30f\nMy V1 Value: %.30f\nMy Value:   %.30f\nASM Value:  %.30f\n", r2, r1, r, asmr);
 }
 
 int main_old(int argc, char const *argv[])

@@ -62,13 +62,14 @@ unsigned int benchmark = 0;
  * The gamma value to use. Valid values are gamma >= 0. +INF and NaN are
  * invalid.\n 0.0f = (default if omitted)\n n = (when --gamma n)
  */
-float gammaValue = 0.0f;
+float gammaValue = 1.0f;
 
 /**
  * The coefficients to use.\n
  * {a, b, c} = --coeffs a,b,c
+ * Default Values are sRGB coeffs
  */
-struct coeffs coeffs = {0.0f, 0.0f, 0.0f};
+struct coeffs coeffs = {0.2126f, 0.7152f, 0.0722f}; 
 
 /**
  * The input file.
@@ -411,10 +412,10 @@ extern void time_trial(float base, float expo);
  * ERR_IN_FILE if an issue occured related to the input file.
  */
 int main(const int argc, char *argv[]) {
-  time_trial(0.5f, 0.2126f);
+  //time_trial(0.5f, 0.2126f);
   //time_trial(0.5f, 0.7152f);
   //time_trial(0.5f, 0.0722f);
-  return 0;
+  //return 0;
   
   if (argc < 2) {
     printHelp(0);

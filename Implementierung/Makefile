@@ -1,6 +1,6 @@
 inputfile = ../examples/export_8.ppm
 gamma = 1.0
-opt = O3
+opt = O0
 
 all: FORCE build run
 
@@ -10,6 +10,7 @@ build: FORCE
 	gcc -$(opt) -g -std=c17 -o asp *.o
 
 run: FORCE
+	./asp -o ../test-out.pgm --gamma $(gamma) $(inputfile)
 # for sRGB color space
 	./asp -o ../test-out-1.pgm --coeffs 0.2126,0.7152,0.0722 --gamma $(gamma) $(inputfile)
 # for PAL color encoding	

@@ -1,6 +1,5 @@
 .intel_syntax noprefix
 .global gamma_correct_V2
-.global myPow
 # MAX_BRIGHNESS = 255
 # input image is net PPM and output is net PGM
 
@@ -31,7 +30,7 @@ gamma_correct_V2:
 
 
     # convert the image to grey scale
-    call .convert_to_grey
+    call .convert_to_grey_V2
 
     movdqu [rsp], xmm3      # pop xmm3
     add rsp, 16             # 
@@ -49,14 +48,14 @@ gamma_correct_V2:
 
     # check for success
     cmp rax, -1
-    je .error
+    je .error_V2
     
     # calculate how many pixels
     mov rax, rsi
     mul rdx
 
     # do actual correction
-    .l2:
+    .l2_V2:
     movzx r9D, BYTE PTR [rcx]
     cvtsi2ss xmm0, r9D
 
@@ -86,7 +85,7 @@ gamma_correct_V2:
     cvtsi2ss xmm5, r12
     divss xmm0, xmm5
     movsd xmm1, xmm3
-    call asm_impl_custom_2
+    call asm_impl_custom_2_V1
     mov r12, 255
     cvtsi2ss xmm4, r12
     mulss xmm0, xmm4
@@ -114,22 +113,22 @@ gamma_correct_V2:
     pop rax
 
 
-    .l2end:
+    .l2end_V2:
     # increment the pixel
     add rcx, 1 # (each pixel is one byte)
 
     # do the loop
     sub rax, 1 
-    jnc .l2 # if rax was 0 we need to decrement rdx
+    jnc .l2_V2 # if rax was 0 we need to decrement rdx
     //sub rdx, 1
     //jnc .l2 # if rdx was 0 we are done
-    jmp .ende
-    .error:
+    jmp .ende_V2
+    .error_V2:
     mov rax, -1
-    .ende:
+    .ende_V2:
 ret
 
-.convert_to_grey:
+.convert_to_grey_V2:
     # INPUT:
     # const uint8_t* img    = rdi
     # size_t width          = rsi
@@ -152,7 +151,7 @@ ret
     # check that a+b+c != 0
     cvtss2si r9, xmm4
     cmp r9, 0
-    je .err
+    je .err_V2
 
     # const uint8_t* img    = rdi
     # size_t width          = rsi
@@ -166,7 +165,7 @@ ret
     # float a+b+c           = xmm4
 
     # iterate over all values
-    .l1:
+    .l1_V2:
     # get the color components (movezx to ensure rest of register is 0)
     movzx r9D, BYTE PTR [rdi]
     cvtsi2ss xmm5, r9D
@@ -202,25 +201,13 @@ ret
 
     # do the loop
     sub rax, 1 
-    jnc .l1 # if rax was 0 we need to decrement rdx
+    jnc .l1_V2 # if rax was 0 we need to decrement rdx
     sub rdx, 1
-    jnc .l1 # if rdx was 0 we are done
+    jnc .l1_V2 # if rdx was 0 we are done
 
     mov rax, 0
-    jmp .end
-    .err:
+    jmp .end_V2
+    .err_V2:
     mov rax, -1
-    .end:
-ret
-
-myPow:
-    # INPUT:
-    # float a = xmm0
-    # float b = xmm1
-    # 
-    # RETURN:
-    # a^b = xmm0
-
-    
-
+    .end_V2:
 ret

@@ -1,0 +1,6 @@
+#0: Result Caching  + better pow function
+#1: Less Push/Pops  + better pow function
+#2: Naive           + better pow function
+#3: Result Caching  + slower pow function
+#4: Less Push/Pops  + slower pow function
+#5: Naive           + slower pow function

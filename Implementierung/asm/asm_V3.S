@@ -1,10 +1,9 @@
 .intel_syntax noprefix
-.global gamma_correct_V2
-.global myPow
+.global gamma_correct_V3
 # MAX_BRIGHNESS = 255
 # input image is net PPM and output is net PGM
 
-gamma_correct_V2:
+gamma_correct_V3:
     # INPUT:
     # const uint8_t* img    = rdi
     # size_t width          = rsi
@@ -31,7 +30,7 @@ gamma_correct_V2:
 
 
     # convert the image to grey scale
-    call .convert_to_grey
+    call .convert_to_grey_V3
 
     movdqu [rsp], xmm3      # pop xmm3
     add rsp, 16             # 
@@ -49,87 +48,77 @@ gamma_correct_V2:
 
     # check for success
     cmp rax, -1
-    je .error
+    je .error_V3
     
     # calculate how many pixels
     mov rax, rsi
     mul rdx
 
-    # do actual correction
-    .l2:
-    movzx r9D, BYTE PTR [rcx]
-    cvtsi2ss xmm0, r9D
-
-    push rax
-    push rbx
-    push rdi
-    push rsi
-    push rdx
-    push rcx
     push r12
     push r13
-    push r14
-    sub rsp, 16         # 
-    movdqu [rsp], xmm0  # push xmm0
-    sub rsp, 16             # 
-    movdqu [rsp], xmm1      # push xmm1 
-    sub rsp, 16         # 
-    movdqu [rsp], xmm2  # push xmm2
-    sub rsp, 16             # 
-    movdqu [rsp], xmm3      # push xmm3
-    sub rsp, 16         # 
-    movdqu [rsp], xmm4  # push xmm4
+    push rbx
 
-    # call pow
+    mov r12, rax
     mov r13, rcx
-    mov r12, 255
-    cvtsi2ss xmm5, r12
+
+    sub rsp, 512
+    mov rax, 0
+.zero_out_V3:
+    cmp rax, 32
+    je .zero_out_finished_V3
+    mov QWORD PTR [rsp + rax * 8], 0
+    inc rax
+    jmp .zero_out_V3
+.zero_out_finished_V3:
+    # do actual correction
+    .l2_V3:
+    movzx r9D, BYTE PTR [r13]
+    cvtsi2ss xmm0, r9D
+    mov al, BYTE PTR [rsp + r9]
+    cmp al, 0
+    je .value_not_there_V3
+
+    mov bl, BYTE PTR [rsp + r9 + 256]
+    mov BYTE PTR [r13], bl
+
+    jmp .l2end_V3
+
+.value_not_there_V3:
+    # call pow
+    mov rax, 255
+    cvtsi2ss xmm5, rax
     divss xmm0, xmm5
     movsd xmm1, xmm3
     call asm_impl_custom_2
-    mov r12, 255
-    cvtsi2ss xmm4, r12
+    mov rax, 255
+    cvtsi2ss xmm4, rax
     mulss xmm0, xmm4
     cvtss2si rbx, xmm0
     mov BYTE PTR [r13], bl
+    mov BYTE PTR [rsp + r9 + 256], bl
+    mov BYTE PTR [rsp + r9], 1
 
-    movdqu [rsp], xmm4  # pop xmm4
-    add rsp, 16         # 
-    movdqu [rsp], xmm3      # pop xmm3
-    add rsp, 16             # 
-    movdqu [rsp], xmm2  # pop xmm2
-    add rsp, 16         # 
-    movdqu [rsp], xmm1      # pop xmm1 
-    add rsp, 16             # 
-    movdqu [rsp], xmm0  # pop xmm0
-    add rsp, 16         #
-    pop r14
-    pop r13
-    pop r12
-    pop rcx
-    pop rdx
-    pop rsi
-    pop rdi
-    pop rbx
-    pop rax
-
-
-    .l2end:
+    .l2end_V3:
     # increment the pixel
-    add rcx, 1 # (each pixel is one byte)
+    add r13, 1 # (each pixel is one byte)
 
     # do the loop
-    sub rax, 1 
-    jnc .l2 # if rax was 0 we need to decrement rdx
+    sub r12, 1 
+    jnc .l2_V3
     //sub rdx, 1
     //jnc .l2 # if rdx was 0 we are done
-    jmp .ende
-    .error:
+    jmp .ende_V3
+    .error_V3:
     mov rax, -1
-    .ende:
-ret
+    ret
+    .ende_V3:
+    add rsp, 512
+    pop rbx
+    pop r13
+    pop r12
+    ret
 
-.convert_to_grey:
+.convert_to_grey_V3:
     # INPUT:
     # const uint8_t* img    = rdi
     # size_t width          = rsi
@@ -150,9 +139,9 @@ ret
     addps xmm4, xmm2
 
     # check that a+b+c != 0
-    cvtss2si r9, xmm4
+    movq r9, xmm4
     cmp r9, 0
-    je .err
+    je .err_V3
 
     # const uint8_t* img    = rdi
     # size_t width          = rsi
@@ -166,7 +155,7 @@ ret
     # float a+b+c           = xmm4
 
     # iterate over all values
-    .l1:
+    .l1_V3:
     # get the color components (movezx to ensure rest of register is 0)
     movzx r9D, BYTE PTR [rdi]
     cvtsi2ss xmm5, r9D
@@ -202,25 +191,13 @@ ret
 
     # do the loop
     sub rax, 1 
-    jnc .l1 # if rax was 0 we need to decrement rdx
+    jnc .l1_V3 # if rax was 0 we need to decrement rdx
     sub rdx, 1
-    jnc .l1 # if rdx was 0 we are done
+    jnc .l1_V3 # if rdx was 0 we are done
 
     mov rax, 0
-    jmp .end
-    .err:
+    jmp .end_V3
+    .err_V3:
     mov rax, -1
-    .end:
-ret
-
-myPow:
-    # INPUT:
-    # float a = xmm0
-    # float b = xmm1
-    # 
-    # RETURN:
-    # a^b = xmm0
-
-    
-
+    .end_V3:
 ret

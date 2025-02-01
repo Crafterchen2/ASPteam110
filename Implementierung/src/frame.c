@@ -98,26 +98,19 @@ FILE *output;
  */
 void printHelp(const char advanced) {
   char *progName = "frame";
-  if (advanced)
-    printf("Help Message\n------------\n");
+  if (advanced) printf("Help Message\n------------\n");
   printf("Usage: %s [options] file\n", progName);
-  if (!advanced)
-    return;
+  if (!advanced) return;
+  
   printf("file | The image to be converted.\n");
   printf("Options:\n");
   printf("-h; --help           | Displays help and examples.\n");
-  printf("-o <file>            | The output file location. When this is given, "
-         "the input file will not be altered.\n");
-  printf("-V <number>          | Chooses which implementation should be used "
-         "where <number> is 0 or a positive integer smaller than 3. Default is 0.\n");
-  printf("-B[<number>]         | Enables benchmarking mode. <number> defines "
-         "the amount of repetitions and can be omitted, defaulting to 1.\n");
-  printf("--coeffs <a>,<b>,<c> | Overrides the default coefficients for the "
-         "conversion. <a>, <b> and <c> are all floating point numbers.\n");
-  printf("--gamma <float>      | Overrides the default gamma value for the "
-         "conversion. <float> must be 0 or a positive number.\n");
-  printf("--expo <float>       | Chooses which exponential function should be used "
-         "where <number> is 0 or a positive integer smaller than 6. Default is 0.\n");
+  printf("-o <file>            | The output file location. When this is given, the input file will not be altered.\n");
+  printf("-V <number>          | Chooses which implementation should be used where <number> is 0 or a positive integer smaller than 3. Default is 0.\n");
+  printf("-B[<number>]         | Enables benchmarking mode. <number> defines the amount of repetitions and can be omitted, defaulting to 1.\n");
+  printf("--coeffs <a>,<b>,<c> | Overrides the default coefficients for the conversion. <a>, <b> and <c> are all floating point numbers.\n");
+  printf("--gamma <float>      | Overrides the default gamma value for the conversion. <float> must be 0 or a positive number.\n");
+  printf("--expo <float>       | Chooses which exponential function should be used where <number> is 0 or a positive integer smaller than 6. Default is 0.\n");
 }
 
 /**
@@ -127,13 +120,14 @@ void printHelp(const char advanced) {
  * non-negative whole number. ERR_ARG_INVALID if the check fails.
  */
 int checkForUInt(char *str) {
-  if (str == NULL)
-    return ERR_ARG_INVALID;
+  if (str == NULL) return ERR_ARG_INVALID;
+
   for (char *c = str; *c; c++) {
-    if (isdigit(*c))
-      continue;
-    return ERR_ARG_INVALID;
+    if (isdigit(*c)) continue;
+
+    return ERR_ARG_INVALID; 
   }
+
   return 0;
 }
 

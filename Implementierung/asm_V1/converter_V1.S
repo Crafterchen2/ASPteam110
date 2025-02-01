@@ -91,7 +91,7 @@ asm_convert_to_normal_float_first_loop_end_V1:
 
     // jmp asm_convert_to_normal_float_second_loop_end
 
-asm_convert_to_normal_float_second_loop_start:_V1
+asm_convert_to_normal_float_second_loop_start_V1:
     lea rdi, [rsp]
     call asm_need_right_shift_V1
     cmp rax, 0

@@ -13,24 +13,21 @@
 void gamma_correct_V6(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result) {
     if(img == NULL) return;
     if(result == NULL) return;
-    
+
     float divider = a + b + c;
     if(divider == 0) return;
-
     size_t numPixel = width * height - 1;
     while(numPixel > 0) {
         // get the current rgb values
         uint8_t R = img[(numPixel * 3) + 0];
         uint8_t G = img[(numPixel * 3) + 1];
         uint8_t B = img[(numPixel * 3) + 2];
-
         // apply greyscale + gamma correction
         float newValue = (a * (float)R) + (b * (float)G) + (c * (float)B);
         newValue /= divider;
         newValue = powf(newValue / 255, gamma) * 255;
-
+        
         result[numPixel] = (uint8_t)newValue;
-
         numPixel--;
     }
 }

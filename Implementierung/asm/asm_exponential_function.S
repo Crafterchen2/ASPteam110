@@ -28,16 +28,21 @@ asm_impl_custom_2:
 
     //jmp asm_impl_custom_2_sixth_loop_end
 
+
+    // set result to value 1
     xor rcx, rcx
     mov [rsp], rcx
     mov [rsp + 8], rcx
-    mov rax, 4294967296 // 1
+    mov rax, 4294967296 // Magic number to set the correct bit to represent value 1
     mov QWORD PTR [rsp + 16], rax
     mov [rsp + 24], rcx
     mov [rsp + 32], rcx
 
+    // go 
+
     mov r13, 1 // counter
-    mov r12, [rsp + 56] // exponent middle bits
+    // exponent middle bits
+    mov r12, [rsp + 56]
     shr r12, 32
 
 asm_impl_custom_2_first_loop_start:

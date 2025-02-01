@@ -39,10 +39,11 @@ typedef void (*gamma_correct_signature)(const uint8_t*, size_t, size_t, float, f
 #define ARG_COEFFS "--coeffs"
 #define ARG_GAMMA "--gamma"
 
-#define ERR_IN_FILE 2
-#define ERR_OUT_FILE 3
-#define ERR_ARG_INVALID 4
-#define ERR_TOO_MANY_PIXELS 5
+//Specific numbers where useful during development; using EXIT_FAILURE for production.
+#define ERR_IN_FILE EXIT_FAILURE // 2
+#define ERR_OUT_FILE EXIT_FAILURE // 3
+#define ERR_ARG_INVALID EXIT_FAILURE // 4
+#define ERR_TOO_MANY_PIXELS EXIT_FAILURE // 5
 
 /**
  * The implementation to use.\n
@@ -50,6 +51,13 @@ typedef void (*gamma_correct_signature)(const uint8_t*, size_t, size_t, float, f
  * n = Run implementation #n (-V n)
  */
 unsigned int implNum = 0;
+
+/**
+ * The exponential function to use.\n
+ * 0 = Main implementation (default if omitted)\n
+ * n = Run implementation #n (-V n)
+ */
+unsigned int expoNum = 0;
 
 /**
  * If we should use benchmarking.\n
@@ -101,13 +109,15 @@ void printHelp(const char advanced) {
   printf("-o <file>            | The output file location. When this is given, "
          "the input file will not be altered.\n");
   printf("-V <number>          | Chooses which implementation should be used "
-         "where <number> is 0 or a positive integer. Default is 0.\n");
+         "where <number> is 0 or a positive integer smaller than 3. Default is 0.\n");
   printf("-B[<number>]         | Enables benchmarking mode. <number> defines "
          "the amount of repetitions and can be omitted, defaulting to 1.\n");
   printf("--coeffs <a>,<b>,<c> | Overrides the default coefficients for the "
          "conversion. <a>, <b> and <c> are all floating point numbers.\n");
   printf("--gamma <float>      | Overrides the default gamma value for the "
          "conversion. <float> must be 0 or a positive number.\n");
+  printf("--expo <float>       | Chooses which exponential function should be used "
+         "where <number> is 0 or a positive integer smaller than 6. Default is 0.\n");
 }
 
 /**
@@ -141,6 +151,23 @@ int prepImpl(char *str) {
   if (implNum < 0 || implNum > 2)
     return ERR_ARG_INVALID;
   printf("Selecting implementation #%d\n", implNum);
+  return 0;
+}
+
+/**
+ * Sets implNum to the desired value if the given string is valid.
+ * @param str The new value as a string.
+ * @return 0 on success.\n
+ * ERR_ARG_INVALID if str is not a valid value.
+ */
+
+int prepExpo(char *str) {
+  if (checkForUInt(str))
+    return ERR_ARG_INVALID;
+  expoNum = strtoul(str, 0L, 10); // not atoi because of errors
+  if (expoNum < 0 || expoNum > 5)
+    return ERR_ARG_INVALID;
+  printf("Selecting exponential function #%d\n", expoNum);
   return 0;
 }
 
@@ -414,7 +441,7 @@ int start(char *path) {
   free(out);
   free(data);
   fclose(output);
-  return 0;
+  return EXIT_SUCCESS;
 }
 
 extern void time_trial(float base, float expo);
@@ -439,10 +466,11 @@ int main(const int argc, char *argv[]) {
     static struct option long_options[] = {
         {"coeffs", required_argument, 0, 'c'},
         {"gamma", required_argument, 0, 'g'},
+        {"expo", required_argument, 0, 'e'},
         {"help", no_argument, 0, 'h'}};
 
     int c =
-        getopt_long(argc, argv, "hc:g:V:o:B::", long_options, &option_index);
+        getopt_long(argc, argv, "hc:e:g:V:o:B::", long_options, &option_index);
     if (c == -1)
       break;
 
@@ -472,6 +500,13 @@ int main(const int argc, char *argv[]) {
         printf("Invalid Output file: Needs to be a path to a writable file, "
                "but was: %s\n",
                optarg);
+        exit(err);
+      }
+      break;
+
+    case 'e':
+      if ((err = prepExpo(optarg))) {
+        printf("Unknown exponential function. Please enter a number between 0 and 5. (was: %s)\n", optarg);
         exit(err);
       }
       break;

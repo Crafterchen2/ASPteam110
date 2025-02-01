@@ -110,6 +110,7 @@ gamma_correct_V3:
     jmp .ende_V3
     .error_V3:
     mov rax, -1
+    ret
     .ende_V3:
     add rsp, 512
     pop rbx
@@ -138,7 +139,7 @@ gamma_correct_V3:
     addps xmm4, xmm2
 
     # check that a+b+c != 0
-    cvtss2si r9, xmm4
+    movq r9, xmm4
     cmp r9, 0
     je .err_V3
 

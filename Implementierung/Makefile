@@ -4,13 +4,14 @@ opt = O2
 benchmarktimes = 20
 benchmarkversion = 1
 split = -----------------------------------------------------------------------------------------------------------------------------------------------------
-CC = gcc
-Out = asp.out
-OUT_ARGS = -g
-C_ARGS = -g -O2 -std=c17
-INCLUDES = asm inc
-ASM_ARGS = -g -O2
-buildDIR = build
+CC := gcc
+Out := asp.out 
+OUT_ARGS := -g
+LINKER_ARGS := -lm
+C_ARGS := -g -O2 -std=c17
+INCLUDES := asm inc
+ASM_ARGS := -g -O2
+buildDIR := build
 
 # auto generated variables
 SOURCES_ASM := $(shell find . -name '*.S')
@@ -22,9 +23,10 @@ INC = $(patsubst %, -I"%", $(INCLUDES))
 
 # compile the programm
 $(Out): $(OBJECTS)
-	$(CC) $(OUT_ARGS) $(INC) -o $(Out) $^
+	$(CC) $(OUT_ARGS) $(INC) -o $(Out) $^ $(LINKER_ARGS)
 
-all: FORCE build run
+
+all: $(Out)
 
 # this just prints some info for debugging the makefile
 t:

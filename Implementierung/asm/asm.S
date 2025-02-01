@@ -30,7 +30,7 @@ gamma_correct:
 
 
     # convert the image to grey scale
-    call .convert_to_grey_V3
+    call .convert_to_grey
 
     movdqu [rsp], xmm3      # pop xmm3
     add rsp, 16             # 
@@ -48,7 +48,7 @@ gamma_correct:
 
     # check for success
     cmp rax, -1
-    je .error_V3
+    je .error
     
     # calculate how many pixels
     mov rax, rsi
@@ -63,33 +63,33 @@ gamma_correct:
 
     sub rsp, 512
     mov rax, 0
-.zero_out_V3:
+.zero_out:
     cmp rax, 32
-    je .zero_out_finished_V3
+    je .zero_out_finished
     mov QWORD PTR [rsp + rax * 8], 0
     inc rax
-    jmp .zero_out_V3
-.zero_out_finished_V3:
+    jmp .zero_out
+.zero_out_finished:
     # do actual correction
-    .l2_V3:
+    .l2:
     movzx r9D, BYTE PTR [r13]
     cvtsi2ss xmm0, r9D
     mov al, BYTE PTR [rsp + r9]
     cmp al, 0
-    je .value_not_there_V3
+    je .value_not_there
 
     mov bl, BYTE PTR [rsp + r9 + 256]
     mov BYTE PTR [r13], bl
 
-    jmp .l2end_V3
+    jmp .l2end
 
-.value_not_there_V3:
+.value_not_there:
     # call pow
     mov rax, 255
     cvtsi2ss xmm5, rax
     divss xmm0, xmm5
     movsd xmm1, xmm3
-    call asm_impl_custom_2
+    call asm_impl_custom_2_V1
     mov rax, 255
     cvtsi2ss xmm4, rax
     mulss xmm0, xmm4
@@ -98,27 +98,27 @@ gamma_correct:
     mov BYTE PTR [rsp + r9 + 256], bl
     mov BYTE PTR [rsp + r9], 1
 
-    .l2end_V3:
+    .l2end:
     # increment the pixel
     add r13, 1 # (each pixel is one byte)
 
     # do the loop
     sub r12, 1 
-    jnc .l2_V3
+    jnc .l2
     //sub rdx, 1
     //jnc .l2 # if rdx was 0 we are done
-    jmp .ende_V3
-    .error_V3:
+    jmp .ende
+    .error:
     mov rax, -1
     ret
-    .ende_V3:
+    .ende:
     add rsp, 512
     pop rbx
     pop r13
     pop r12
     ret
 
-.convert_to_grey_V3:
+.convert_to_grey:
     # INPUT:
     # const uint8_t* img    = rdi
     # size_t width          = rsi
@@ -141,7 +141,7 @@ gamma_correct:
     # check that a+b+c != 0
     movq r9, xmm4
     cmp r9, 0
-    je .err_V3
+    je .err
 
     # const uint8_t* img    = rdi
     # size_t width          = rsi
@@ -155,7 +155,7 @@ gamma_correct:
     # float a+b+c           = xmm4
 
     # iterate over all values
-    .l1_V3:
+    .l1:
     # get the color components (movezx to ensure rest of register is 0)
     movzx r9D, BYTE PTR [rdi]
     cvtsi2ss xmm5, r9D
@@ -191,13 +191,13 @@ gamma_correct:
 
     # do the loop
     sub rax, 1 
-    jnc .l1_V3 # if rax was 0 we need to decrement rdx
+    jnc .l1 # if rax was 0 we need to decrement rdx
     sub rdx, 1
-    jnc .l1_V3 # if rdx was 0 we are done
+    jnc .l1 # if rdx was 0 we are done
 
     mov rax, 0
-    jmp .end_V3
-    .err_V3:
+    jmp .end
+    .err:
     mov rax, -1
-    .end_V3:
+    .end:
 ret

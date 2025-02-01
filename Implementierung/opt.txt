@@ -1,3 +1,0 @@
-asm_copy_fixed_point_float
-
-asm_right_shift_fixed_point_float_copy 

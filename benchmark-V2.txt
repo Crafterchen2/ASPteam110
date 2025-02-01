@@ -1,0 +1,288 @@
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/256-1.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/256/256-1.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.006046887 seconds, the average being 0.000302344 seconds (302344 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/256-2.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/256/256-2.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.006252697 seconds, the average being 0.000312635 seconds (312635 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/256-3.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/256/256-3.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.006071814 seconds, the average being 0.000303591 seconds (303591 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/256-4.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/256/256-4.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.006361043 seconds, the average being 0.000318052 seconds (318052 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/1024-1.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/1024/1024-1.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.019836608 seconds, the average being 0.000991830 seconds (991830 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/1024-2.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/1024/1024-2.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.019382312 seconds, the average being 0.000969116 seconds (969116 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/1024-3.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/1024/1024-3.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.019416482 seconds, the average being 0.000970824 seconds (970824 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/1024-4.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/1024/1024-4.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.018355685 seconds, the average being 0.000917784 seconds (917784 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/4096-1.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/4096/4096-1.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.052759332 seconds, the average being 0.002637967 seconds (2637967 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/4096-2.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/4096/4096-2.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.051226343 seconds, the average being 0.002561317 seconds (2561317 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/4096-3.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/4096/4096-3.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.053071684 seconds, the average being 0.002653584 seconds (2653584 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/4096-4.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/4096/4096-4.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.051833281 seconds, the average being 0.002591664 seconds (2591664 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/16384-1.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/16384/16384-1.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.190019693 seconds, the average being 0.009500985 seconds (9500985 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/16384-2.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/16384/16384-2.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.191259068 seconds, the average being 0.009562953 seconds (9562953 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/16384-3.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/16384/16384-3.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.178413997 seconds, the average being 0.008920700 seconds (8920700 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/16384-4.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/16384/16384-4.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.187077486 seconds, the average being 0.009353874 seconds (9353874 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/65536-1.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/65536/65536-1.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.644686562 seconds, the average being 0.032234328 seconds (32234328 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/65536-2.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/65536/65536-2.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.717762762 seconds, the average being 0.035888138 seconds (35888138 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/65536-3.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/65536/65536-3.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.717033302 seconds, the average being 0.035851665 seconds (35851665 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/65536-4.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/65536/65536-4.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 0.718827704 seconds, the average being 0.035941385 seconds (35941385 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/262144-1.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/262144/262144-1.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 2.776745711 seconds, the average being 0.138837286 seconds (138837286 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/262144-2.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/262144/262144-2.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 2.879141430 seconds, the average being 0.143957071 seconds (143957071 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/262144-3.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/262144/262144-3.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 2.868199632 seconds, the average being 0.143409982 seconds (143409982 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/262144-4.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/262144/262144-4.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 2.894351094 seconds, the average being 0.144717555 seconds (144717555 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/2073600-1.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/2073600/2073600-1.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 21.650552000 seconds, the average being 1.082527600 seconds (1082527600 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/2073600-2.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/2073600/2073600-2.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 20.921113130 seconds, the average being 1.046055657 seconds (1046055657 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/2073600-3.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/2073600/2073600-3.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 22.041102331 seconds, the average being 1.102055117 seconds (1102055117 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/2073600-4.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/2073600/2073600-4.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 22.675713536 seconds, the average being 1.133785677 seconds (1133785677 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/8294400-1.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/8294400/8294400-1.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 90.762950023 seconds, the average being 4.538147501 seconds (4538147501 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/8294400-2.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/8294400/8294400-2.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 87.578159026 seconds, the average being 4.378907951 seconds (4378907951 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/8294400-3.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/8294400/8294400-3.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 78.993003296 seconds, the average being 3.949650165 seconds (3949650165 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Benchmark 20 times
+Selecting implementation #2
+Selecting output file at "../Benchmark-Images-Output/8294400-4.pgm"
+Selecting gamma 1.000000
+Selecting input file at "../Benchmark-Images/8294400/8294400-4.ppm"
+Starting to benchmark 20 times...
+
+Benchmarking 20 times took 88.554454672 seconds, the average being 4.427722734 seconds (4427722734 nanoseconds).
+-----------------------------------------------------------------------------------------------------------------------------------------------------

@@ -1,6 +1,3 @@
-//
-// Created by Benjamin Decker on 12/27/24.
-//
 #include "frame.h"
 #include <alloca.h>
 #include <ctype.h>
@@ -15,29 +12,63 @@
 #include <unistd.h>
 #include <time.h>
 
+/**
+ * The main implementation. <desc of impl>
+ * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
+ * @param width The width of the image.
+ * @param height The height of the image.
+ * @param a This coefficient controles the influence of red colors on the generated image.
+ * @param b This coefficient controles the influence of green colors on the generated image.
+ * @param c This coefficient controles the influence of blue colors on the generated image.
+ * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
+ * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
+ */
 extern void gamma_correct(const uint8_t *img, size_t width, size_t height,
                           float a, float b, float c, float gamma,
                           uint8_t *result);
 
+/**
+* <desc of impl>
+ * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
+ * @param width The width of the image.
+ * @param height The height of the image.
+ * @param a This coefficient controles the influence of red colors on the generated image.
+ * @param b This coefficient controles the influence of green colors on the generated image.
+ * @param c This coefficient controles the influence of blue colors on the generated image.
+ * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
+ * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
+ */
 extern void gamma_correct_V1(const uint8_t *img, size_t width, size_t height,
                           float a, float b, float c, float gamma,
                           uint8_t *result); 
 
+/**
+* <desc of impl>
+ * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
+ * @param width The width of the image.
+ * @param height The height of the image.
+ * @param a This coefficient controles the influence of red colors on the generated image.
+ * @param b This coefficient controles the influence of green colors on the generated image.
+ * @param c This coefficient controles the influence of blue colors on the generated image.
+ * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
+ * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
+ */
 extern void gamma_correct_V2(const uint8_t *img, size_t width, size_t height,
                           float a, float b, float c, float gamma,
                           uint8_t *result); 
 
+/**
+* <desc of impl>
+ * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
+ * @param width The width of the image.
+ * @param height The height of the image.
+ * @param a This coefficient controles the influence of red colors on the generated image.
+ * @param b This coefficient controles the influence of green colors on the generated image.
+ * @param c This coefficient controles the influence of blue colors on the generated image.
+ * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
+ * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
+ */
 typedef void (*gamma_correct_signature)(const uint8_t*, size_t, size_t, float, float, float, float, uint8_t*);
-
-#define PROG_PATH argv[0]
-
-#define ARG_H "-h"
-#define ARG_HELP "--help"
-#define ARG_V "-V"
-#define ARG_B "-B"
-#define ARG_OUTFILE "-o"
-#define ARG_COEFFS "--coeffs"
-#define ARG_GAMMA "--gamma"
 
 //Specific numbers where useful during development; using EXIT_FAILURE for production.
 #define ERR_IN_FILE EXIT_FAILURE // 2
@@ -46,48 +77,49 @@ typedef void (*gamma_correct_signature)(const uint8_t*, size_t, size_t, float, f
 #define ERR_TOO_MANY_PIXELS EXIT_FAILURE // 5
 
 /**
- * The implementation to use.\n
- * 0 = Main implementation (default if omitted)\n
- * n = Run implementation #n (-V n)
+ * The implementation to use.
+ * 0 = Main implementation (default if omitted)
+ * n = Run implementation #n if available (-V n)
  */
 unsigned int implNum = 0;
 
 /**
- * The exponential function to use.\n
- * 0 = Main implementation (default if omitted)\n
- * n = Run implementation #n (-V n)
+ * The exponential function to use.
+ * 0 = Main implementation (default if omitted)
+ * n = Run implementation #n if available (-V n)
  */
 unsigned int expoNum = 0;
 
 /**
- * If we should use benchmarking.\n
- * 0 = No benchmarking (default if omitted)\n
- * 1 = Benchmark once (when -B given)\n
+ * If we should use benchmarking.
+ * 0 = No benchmarking (default if omitted)
+ * 1 = Benchmark once (when -B given)
  * n = Benchmark n times (when -Bn given with n >= 0)
  */
 unsigned int benchmark = 0;
 
 /**
  * The gamma value to use. Valid values are gamma >= 0. +INF and NaN are
- * invalid.\n 0.0f = (default if omitted)\n n = (when --gamma n)
+ * invalid.
+ * 1.0f = (default if omitted)
+ * n = (when --gamma n)
  */
 float gammaValue = 1.0f;
 
 /**
- * The coefficients to use.\n
+ * The coefficients to use.
  * {a, b, c} = --coeffs a,b,c
  * Default Values are sRGB coeffs
  */
 struct coeffs coeffs = {0.2126f, 0.7152f, 0.0722f}; 
 
 /**
- * The input file.
+ * The input file. This always needs to be a readable file and if no output is specified, this also needs to be writable file.
  */
 FILE *input;
 
 /**
- * The output file.
- * If this is not set, then file pointed to by input will be reopened in mode
+ * The output file. This always needs to be writable file. If this is not set, then the file pointed to by input will be reopened in mode
  * "wb", overwriting it.
  */
 FILE *output;
@@ -97,9 +129,8 @@ FILE *output;
  * @param advanced If set to 0, hides advanced information and examples.
  */
 void printHelp(const char advanced) {
-  char *progName = "frame";
   if (advanced) printf("Help Message\n------------\n");
-  printf("Usage: %s [options] file\n", progName);
+  fprintf((advanced) ? stdout : stderr, "Usage: asp [options] file\n");
   if (!advanced) return;
   
   printf("file | The image to be converted.\n");
@@ -116,8 +147,8 @@ void printHelp(const char advanced) {
 /**
  * Checks if the given string is a non-negative whole number.
  * @param str The string to be checked.
- * @return 0 if the check completes successfully and str is, indeed, a
- * non-negative whole number. ERR_ARG_INVALID if the check fails.
+ * @return 0 if the check completes successfully and str is, indeed, a non-negative whole number.
+ * ERR_ARG_INVALID if the check fails.
  */
 int checkForUInt(char *str) {
   if (str == NULL) return ERR_ARG_INVALID;
@@ -134,16 +165,15 @@ int checkForUInt(char *str) {
 /**
  * Sets implNum to the desired value if the given string is valid.
  * @param str The new value as a string.
- * @return 0 on success.\n
+ * @return 0 on success.
  * ERR_ARG_INVALID if str is not a valid value.
  */
-
 int prepImpl(char *str) {
-  if (checkForUInt(str))
-    return ERR_ARG_INVALID;
-  implNum = strtoul(str, 0L, 10); // not atoi because of errors
-  if (implNum < 0 || implNum > 2)
-    return ERR_ARG_INVALID;
+  if (checkForUInt(str)) return ERR_ARG_INVALID;
+  
+  implNum = strtoul(str, 0L, 10);
+  if (implNum < 0 || implNum > 2) return ERR_ARG_INVALID;
+  
   printf("Selecting implementation #%d\n", implNum);
   return 0;
 }
@@ -151,16 +181,16 @@ int prepImpl(char *str) {
 /**
  * Sets implNum to the desired value if the given string is valid.
  * @param str The new value as a string.
- * @return 0 on success.\n
+ * @return 0 on success.
  * ERR_ARG_INVALID if str is not a valid value.
  */
 
 int prepExpo(char *str) {
-  if (checkForUInt(str))
-    return ERR_ARG_INVALID;
-  expoNum = strtoul(str, 0L, 10); // not atoi because of errors
-  if (expoNum < 0 || expoNum > 5)
-    return ERR_ARG_INVALID;
+  if (checkForUInt(str)) return ERR_ARG_INVALID;
+  
+  expoNum = strtoul(str, 0L, 10);
+  if (expoNum < 0 || expoNum > 5) return ERR_ARG_INVALID;
+  
   printf("Selecting exponential function #%d\n", expoNum);
   return 0;
 }
@@ -168,7 +198,7 @@ int prepExpo(char *str) {
 /**
  * Sets benchmark to the desired value if the given string is valid.
  * @param str The new value as a string.
- * @return 0 on success.\n
+ * @return 0 on success.
  * ERR_ARG_INVALID if str is not a valid value.
  */
 int prepBenchmark(char *str) {
@@ -177,8 +207,8 @@ int prepBenchmark(char *str) {
     printf("Benchmark once\n");
     return 0;
   }
-  if (checkForUInt(str))
-    return ERR_ARG_INVALID;
+  if (checkForUInt(str)) return ERR_ARG_INVALID;
+  
   benchmark = strtoul(str, 0L, 10);
   printf("Benchmark %d times\n", benchmark);
   return 0;
@@ -187,15 +217,15 @@ int prepBenchmark(char *str) {
 /**
  * Sets the output file to the desired value if the given value is valid.
  * @param path The path to the output file as a string.
- * @return 0 on success.\n
+ * @return 0 on success.
  * ERR_ARG_INVALID if path is not an actual path pointing to a file.
  * ERR_OUT_FILE if the path is valid but the selected file can't be used
  * (example: the file is read-only.)
  * */
 int prepOutFile(char *path) {
   output = fopen(path, "wb");
-  if (output == NULL)
-    return ERR_ARG_INVALID;
+  if (output == NULL) return ERR_ARG_INVALID;
+  
   printf("Selecting output file at \"%s\"\n", path);
   return 0;
 }
@@ -203,17 +233,17 @@ int prepOutFile(char *path) {
 /**
  * Sets the gamma value to the desired value if the given value is valid.
  * @param str The new value as a string.
- * @return 0 on success.\n
+ * @return 0 on success.
  * ERR_ARG_INVALID if str is not a valid value.
  * */
 int prepGamma(char *str) {
-  if (str == NULL)
-    return ERR_ARG_INVALID;
+  if (str == NULL) return ERR_ARG_INVALID;
+  
   float f;
-  if (sscanf(str, "%f", &f) != 1)
-    return ERR_ARG_INVALID;
-  if (isnan(f) || isinf(f) || f < 0)
-    return ERR_ARG_INVALID;
+  if (sscanf(str, "%f", &f) != 1) return ERR_ARG_INVALID;
+  
+  if (isnan(f) || isinf(f) || f < 0) return ERR_ARG_INVALID;
+  
   gammaValue = f;
   printf("Selecting gamma %f\n", gammaValue);
   return 0;
@@ -223,31 +253,31 @@ int prepGamma(char *str) {
  * Sets the coefficients to the desired values if the given values are all
  * valid.
  * @param str All three values as one string, formatted as "%f,%f,%f".
- * @return 0 on success.\n
+ * @return 0 on success.
  * ERR_ARG_INVALID if str is not a valid value.
  * */
 int prepCoef(char *str) {
   float aDummy, bDummy, cDummy;
-  if (sscanf(str, "%f,%f,%f", &aDummy, &bDummy, &cDummy) != 3)
-    return ERR_ARG_INVALID;
-  if (isnan(aDummy) || isnan(bDummy) || isnan(cDummy))
-    return ERR_ARG_INVALID;
+  if (sscanf(str, "%f,%f,%f", &aDummy, &bDummy, &cDummy) != 3) return ERR_ARG_INVALID;
+  
+  if (isnan(aDummy) || isnan(bDummy) || isnan(cDummy)) return ERR_ARG_INVALID;
+  
   coeffs.a = aDummy;
   coeffs.b = bDummy;
   coeffs.c = cDummy;
-  printf("Selecting coeffs a = %f; b = %f; c = %f\n", aDummy, bDummy, cDummy);
+  printf("Selecting coeffs a = %f; b = %f; c = %f\n", coeffs.a, coeffs.b, coeffs.c);
   return 0;
 }
 
 /**
  * Returns The next relevant byte from the input file and ignores comments.
- * @return The read byte. for further details see man fread(3).
+ * @return The read byte.
  * */
 unsigned char readNextByte(unsigned char check_for_comments) {
   unsigned char *rv = alloca(sizeof(unsigned char));
   fread(rv, sizeof(unsigned char), 1, input);
-  if ((!check_for_comments) || (*rv != '#'))
-    return *rv;
+  if ((!check_for_comments) || (*rv != '#')) return *rv;
+  
   do {
     fread(rv, sizeof(unsigned char), 1, input);
   } while (*rv != '\n' && *rv != '\r');
@@ -265,8 +295,8 @@ size_t readAsciiNumber() {
   unsigned char read = 0;
   do {
     read = readNextByte(1);
-    if (!isdigit(read))
-      return *rv;
+    if (!isdigit(read)) return *rv;
+    
     *rv *= 10;
     *rv += read - '0';
   } while (1);
@@ -275,15 +305,14 @@ size_t readAsciiNumber() {
 /**
  * Reads the data raster.
  * @param n The number of bytes to read.
- * @return A pointer to the read data array on success./n
- * NULL if the memory could not be allocated. This can happen if the image is
- * too big.
+ * @return A pointer to the read data array on success.
+ * NULL if the memory could not be allocated. This can happen if the image is too big.
  */
 uint8_t *readRaster(size_t n) {
   errno = 0;
   uint8_t *raster = malloc(n);
-  if (errno == 12)
-    return NULL;
+  if (errno == 12) return NULL;
+  
   for (size_t i = 0; i < n; i++) {
     *raster = readNextByte(0);
     raster++;
@@ -333,6 +362,14 @@ void writeToFile(size_t width, size_t height, uint8_t *raster) {
   fwrite(raster, pixels, 1, output);
 }
 
+/**
+ * Benchmarks the given implementation if desired.
+ * @param gc A pointer to the implementation to benchmark.
+ * @param data The input data read from the input file.
+ * @param width The width of the image.
+ * @param height The height of the image.
+ * @param out the pointer to the output raster to be written.
+ */
 void doBenchmark(gamma_correct_signature gc, uint8_t *data, size_t width, size_t height, uint8_t *out) {
   if (!benchmark) {
     gc(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue, out);
@@ -353,13 +390,20 @@ void doBenchmark(gamma_correct_signature gc, uint8_t *data, size_t width, size_t
     gc(data, width, height, coeffs.a, coeffs.b, coeffs.c, gammaValue, out);
     timespec_get(&end, TIME_UTC);
     finalTime += end.tv_sec- start.tv_sec + 1e-9 * (end.tv_nsec- start.tv_nsec);
-    sleep(1);
+    sleep(1); // Allow the registers and caches to rest
     i++;
   } while (--benchmark);
   double avg = finalTime / (i - 1);
   printf("\nBenchmarking %d times took %.9f seconds, the average being %.9f seconds (%.0f nanoseconds).\n", i - 1, finalTime, avg, avg * 1e+9);
 }
 
+/**
+ * Calls the desired implementation benchmark ready. 
+ * @param data The input data read from the input file.
+ * @param width The width of the image.
+ * @param height The height of the image.
+ * @param out the pointer to the output raster to be written.
+ */
 void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
   switch (implNum) {
     case 0 :
@@ -372,7 +416,7 @@ void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
       doBenchmark(gamma_correct_V2, data, width, height, out);
       break;
     default:
-      printf("Unknown implementation. Please enter 0, 1 or 2. (was: %d)\n", implNum);
+      printf("Unknown implementation. Please enter a number between 0 and 2. (was: %d)\n", implNum);
       exit(ERR_ARG_INVALID);
   }
 }
@@ -383,15 +427,14 @@ void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
  * only be read-only, if a valid output file is set.
  * @return 0 on success and the image is now in greyscale.\n
  * ERR_ARG_INVALID if path is not an actual path pointing to a file.
- * ERR_IN_FILE if we can't read the file or (if the output file is not set)
- * can't write to the file. ERR_OUT_FILE if can't write to the designated output
- * file.
+ * ERR_IN_FILE if we can't read the file or (if the output file is not set) can't write to the file. 
+ * ERR_OUT_FILE if can't write to the designated output file.
+ * ERR_TOO_MANY_PIXELS if the image is to big.
  * */
 int start(char *path) {
   input = fopen(path, "rb");
   if (input == NULL) {
-    printf("Invalid Input file: Needs to be a path to a readable file, "
-           "but was: %s\n", path);
+    printf("Invalid Input file: Needs to be a path to a readable file, but was: %s\n", path);
     return ERR_IN_FILE;
   }
   printf("Selecting input file at \"%s\"\n", path);
@@ -411,21 +454,19 @@ int start(char *path) {
   if (mallocSize > PTRDIFF_MAX || !(mallocSize / (width * height) == 3 &&
                                     mallocSize / (width * 3) == height &&
                                     mallocSize / (height * 3) == width)) {
-    printf("%s\n", "The supplied image has too many pixels. Please choose a "
-                   "smaller image.");
+    printf("%s\n", "The supplied image has too many pixels. Please choose a smaller image.");
     return ERR_TOO_MANY_PIXELS;
   }
   data = readRaster(mallocSize);
   if (data == NULL) {
-    printf("%s\n", "Not enough memory to convert the image. Please choose a "
-                   "smaller image.");
+    printf("%s\n", "Not enough memory to convert the image. Please choose a smaller image.");
     return ERR_TOO_MANY_PIXELS;
   }
   fclose(input);
   uint8_t *out = malloc(mallocSize / 3);
   callFunction(data, width, height, out);
-  if (output == NULL)
-    output = fopen(path, "wb");
+  if (output == NULL) output = fopen(path, "wb");
+  
   if (output == NULL) {
     printf("Invalid Input file: Needs to be a path to a writable file, "
            "but was: %s\n. Try selecting a different file of choose a "
@@ -437,8 +478,6 @@ int start(char *path) {
   fclose(output);
   return EXIT_SUCCESS;
 }
-
-extern void time_trial(float base, float expo);
 
 /**
  * The main function.
@@ -507,7 +546,7 @@ int main(const int argc, char *argv[]) {
 
     case 'V':
       if ((err = prepImpl(optarg))) {
-        printf("Unknown implementation. Please enter 0, 1 or 2. (was: %s)\n", optarg);
+        printf("Unknown implementation. Please enter a number between 0 and 2. (was: %s)\n", optarg);
         exit(err);
       }
       break;
@@ -546,6 +585,4 @@ int main(const int argc, char *argv[]) {
     printHelp(0);
     exit(EXIT_FAILURE);
   }
-
-  exit(EXIT_FAILURE);
 }

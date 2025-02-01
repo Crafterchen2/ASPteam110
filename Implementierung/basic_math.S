@@ -49,6 +49,7 @@ asm_fixed_point_float_sub:
  
 
 // void asm_fixed_point_float_mul(fixed_point_float_representation *first, fixed_point_float_representation *second, fixed_point_float_representation *result);
+// old, slow variant
 // asm_fixed_point_float_mul:
     push r12
     push r13
@@ -284,6 +285,7 @@ sixth_loop_end:
 
 
 // void asm_fixed_point_float_mul(fixed_point_float_representation *first, fixed_point_float_representation *second, fixed_point_float_representation *result);
+// new, fast variant
 asm_fixed_point_float_mul:
     push r12
     push r13

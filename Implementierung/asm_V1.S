@@ -58,7 +58,11 @@ gamma_correct_V1:
     push r13
     push rbx
 
+    mov r12, rax
+    mov r13, rcx
+
     .l2_V2:
+
     movzx r9D, BYTE PTR [r13]
     cvtsi2ss xmm0, r9D
 
@@ -86,6 +90,7 @@ gamma_correct_V1:
     jmp .ende_V2
     .error_V2:
     mov rax, -1
+    ret
     .ende_V2:
     pop rbx
     pop r13

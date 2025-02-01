@@ -13,7 +13,12 @@
 #include <time.h>
 
 /**
- * The main implementation. <desc of impl>
+ * The main implementation. Generates a grayscale .pgm image from the given color image while using the given coefficients and gamma values as filter. 
+ * Features:
+ * - Uses Assembler code
+ * - Result caching
+ * - improved power function
+ * - reduced push/pops
  * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
  * @param width The width of the image.
  * @param height The height of the image.
@@ -28,7 +33,11 @@ extern void gamma_correct(const uint8_t *img, size_t width, size_t height,
                           uint8_t *result);
 
 /**
-* <desc of impl>
+ * Generates a grayscale .pgm image from the given color image while using the given coefficients and gamma values as filter. 
+ * Features:
+ * - Uses Assembler code
+ * - improved power function
+ * - reduced push/pops
  * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
  * @param width The width of the image.
  * @param height The height of the image.
@@ -39,11 +48,14 @@ extern void gamma_correct(const uint8_t *img, size_t width, size_t height,
  * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
  */
 extern void gamma_correct_V1(const uint8_t *img, size_t width, size_t height,
-                          float a, float b, float c, float gamma,
-                          uint8_t *result); 
+                            float a, float b, float c, float gamma,
+                            uint8_t *result); 
 
 /**
-* <desc of impl>
+ * Generates a grayscale .pgm image from the given color image while using the given coefficients and gamma values as filter. 
+ * Features:
+ * - Uses Assembler code
+ * - improved power function
  * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
  * @param width The width of the image.
  * @param height The height of the image.
@@ -54,8 +66,79 @@ extern void gamma_correct_V1(const uint8_t *img, size_t width, size_t height,
  * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
  */
 extern void gamma_correct_V2(const uint8_t *img, size_t width, size_t height,
-                          float a, float b, float c, float gamma,
-                          uint8_t *result); 
+                            float a, float b, float c, float gamma,
+                            uint8_t *result);
+
+/**
+ * Generates a grayscale .pgm image from the given color image while using the given coefficients and gamma values as filter. 
+ * Features:
+ * - Uses Assembler code
+ * - Result caching
+ * - reduced push/pops
+ * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
+ * @param width The width of the image.
+ * @param height The height of the image.
+ * @param a This coefficient controles the influence of red colors on the generated image.
+ * @param b This coefficient controles the influence of green colors on the generated image.
+ * @param c This coefficient controles the influence of blue colors on the generated image.
+ * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
+ * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
+ */
+extern void gamma_correct_V3(const uint8_t *img, size_t width, size_t height,
+                            float a, float b, float c, float gamma,
+                            uint8_t *result);
+
+/**
+ * Generates a grayscale .pgm image from the given color image while using the given coefficients and gamma values as filter. 
+ * Features:
+ * - Uses Assembler code
+ * - reduced push/pops
+ * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
+ * @param width The width of the image.
+ * @param height The height of the image.
+ * @param a This coefficient controles the influence of red colors on the generated image.
+ * @param b This coefficient controles the influence of green colors on the generated image.
+ * @param c This coefficient controles the influence of blue colors on the generated image.
+ * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
+ * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
+ */
+extern void gamma_correct_V4(const uint8_t *img, size_t width, size_t height,
+                            float a, float b, float c, float gamma,
+                            uint8_t *result);
+
+/**
+ * Generates a grayscale .pgm image from the given color image while using the given coefficients and gamma values as filter. 
+ * Features:
+ * - Uses Assembler code
+ * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
+ * @param width The width of the image.
+ * @param height The height of the image.
+ * @param a This coefficient controles the influence of red colors on the generated image.
+ * @param b This coefficient controles the influence of green colors on the generated image.
+ * @param c This coefficient controles the influence of blue colors on the generated image.
+ * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
+ * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
+ */
+extern void gamma_correct_V5(const uint8_t *img, size_t width, size_t height,
+                            float a, float b, float c, float gamma,
+                            uint8_t *result);
+
+/**
+ * Generates a grayscale .pgm image from the given color image while using the given coefficients and gamma values as filter. 
+ * Features:
+ * - Uses only C code
+ * @param img A pointer to the input image raster, where every entry contains three bytes, red, green and blue, in that order. There needs to be space for width * height * 3 bytes.
+ * @param width The width of the image.
+ * @param height The height of the image.
+ * @param a This coefficient controles the influence of red colors on the generated image.
+ * @param b This coefficient controles the influence of green colors on the generated image.
+ * @param c This coefficient controles the influence of blue colors on the generated image.
+ * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
+ * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
+ */
+extern void gamma_correct_V6(const uint8_t *img, size_t width, size_t height,
+                            float a, float b, float c, float gamma,
+                            uint8_t *result);
 
 /**
 * <desc of impl>
@@ -172,7 +255,7 @@ int prepImpl(char *str) {
   if (checkForUInt(str)) return ERR_ARG_INVALID;
   
   implNum = strtoul(str, 0L, 10);
-  if (implNum < 0 || implNum > 2) return ERR_ARG_INVALID;
+  if (implNum < 0 || implNum > 6) return ERR_ARG_INVALID;
   
   printf("Selecting implementation #%d\n", implNum);
   return 0;
@@ -408,15 +491,27 @@ void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
   switch (implNum) {
     case 0 :
       doBenchmark(gamma_correct, data, width, height, out);
-      break;
+    break;
     case 1 :
       doBenchmark(gamma_correct_V1, data, width, height, out);
-      break;
+    break;
     case 2 :
       doBenchmark(gamma_correct_V2, data, width, height, out);
-      break;
+    break;
+    case 3 :
+      doBenchmark(gamma_correct_V3, data, width, height, out);
+    break;
+    case 4 :
+      doBenchmark(gamma_correct_V4, data, width, height, out);
+    break;
+    case 5 :
+      doBenchmark(gamma_correct_V5, data, width, height, out);
+    break;
+    case 6 :
+      doBenchmark(gamma_correct_V6, data, width, height, out);
+    break;
     default:
-      printf("Unknown implementation. Please enter a number between 0 and 2. (was: %d)\n", implNum);
+      printf("Unknown implementation. Please enter a number between 0 and 6. (was: %d)\n", implNum);
       exit(ERR_ARG_INVALID);
   }
 }
@@ -546,7 +641,7 @@ int main(const int argc, char *argv[]) {
 
     case 'V':
       if ((err = prepImpl(optarg))) {
-        printf("Unknown implementation. Please enter a number between 0 and 2. (was: %s)\n", optarg);
+        printf("Unknown implementation. Please enter a number between 0 and 6. (was: %s)\n", optarg);
         exit(err);
       }
       break;

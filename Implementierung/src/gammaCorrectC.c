@@ -1,7 +1,7 @@
 #include "gammaCorrectC.h"
 #include <math.h>
 
-void gamma_correct_C(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result) {
+void gamma_correct_V6(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result) {
     // convert to grey scale and PGM
     // calculate the divider
     float divider = a + b + c;

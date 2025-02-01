@@ -38,10 +38,8 @@ asm_impl_custom_2:
     mov [rsp + 24], rcx
     mov [rsp + 32], rcx
 
-    // go 
-
     mov r13, 1 // counter
-    // exponent middle bits
+    // move high 32 bits from the exponent middle bits
     mov r12, [rsp + 56]
     shr r12, 32
 
@@ -57,6 +55,7 @@ asm_impl_custom_2_first_loop_start:
     lea rdx, [rsp + 120] // temp
     call asm_impl_custom_multiple_power_of_two
 
+    // zero out temp2
     xor rcx, rcx
     mov [rsp + 160], rcx
     mov [rsp + 168], rcx
@@ -100,6 +99,7 @@ asm_impl_custom_2_second_loop_start:
     lea rdx, [rsp + 120] // temp
     call asm_impl_custom_multiple_power_of_two
 
+    // zero out temp2
     xor rcx, rcx
     mov [rsp + 160], rcx
     mov [rsp + 168], rcx
@@ -137,6 +137,7 @@ asm_impl_custom_2_third_loop_start:
     lea rdx, [rsp + 120] // temp
     call asm_impl_custom_multiple_power_of_two
 
+    // zero out temp2
     xor rcx, rcx
     mov [rsp + 160], rcx
     mov [rsp + 168], rcx
@@ -176,6 +177,7 @@ asm_impl_custom_2_fourth_loop_start:
     lea rdx, [rsp + 120] // temp
     call asm_impl_custom_multiple_power_of_two
 
+    // zero out temp2
     xor rcx, rcx
     mov [rsp + 160], rcx
     mov [rsp + 168], rcx
@@ -216,6 +218,7 @@ asm_impl_custom_2_fifth_loop_start:
     lea rdx, [rsp + 120] // temp
     call asm_impl_custom_multiple_power_of_two
 
+    // zero out temp2
     xor rcx, rcx
     mov [rsp + 160], rcx
     mov [rsp + 168], rcx
@@ -256,6 +259,7 @@ asm_impl_custom_2_sixth_loop_start:
     lea rdx, [rsp + 120] // temp
     call asm_impl_custom_multiple_power_of_two
 
+    // zero out temp2
     xor rcx, rcx
     mov [rsp + 160], rcx
     mov [rsp + 168], rcx

@@ -12,6 +12,12 @@
 #include <unistd.h>
 #include <time.h>
 
+extern float asm_impl_custom_2(float base, float exponent);
+extern float asm_impl_custom_2_V1(float base, float exponent);
+extern float impl_custom_2(float base, float exponent);
+extern float impl_custom_2_V1(float base, float exponent);
+extern float impl_custom_2_V2(float base, float exponent);
+
 /**
  * The main implementation. Generates a grayscale .pgm image from the given color image while using the given coefficients and gamma values as filter. 
  * Features:
@@ -220,11 +226,11 @@ void printHelp(const char advanced) {
   printf("Options:\n");
   printf("-h; --help           | Displays help and examples.\n");
   printf("-o <file>            | The output file location. When this is given, the input file will not be altered.\n");
-  printf("-V <number>          | Chooses which implementation should be used where <number> is 0 or a positive integer smaller than 3. Default is 0.\n");
+  printf("-V <number>          | Chooses which implementation should be used where <number> is 0 or a positive integer smaller than 7. Default is 0.\n");
   printf("-B[<number>]         | Enables benchmarking mode. <number> defines the amount of repetitions and can be omitted, defaulting to 1.\n");
   printf("--coeffs <a>,<b>,<c> | Overrides the default coefficients for the conversion. <a>, <b> and <c> are all floating point numbers.\n");
   printf("--gamma <float>      | Overrides the default gamma value for the conversion. <float> must be 0 or a positive number.\n");
-  printf("--expo <float>       | Chooses which exponential function should be used where <number> is 0 or a positive integer smaller than 6. Default is 0.\n");
+  printf("--expo <float>       | Chooses which exponential function should be used where <number> is 0 or a positive integer smaller than 7. Default is 0.\n");
 }
 
 /**
@@ -272,7 +278,7 @@ int prepExpo(char *str) {
   if (checkForUInt(str)) return ERR_ARG_INVALID;
   
   expoNum = strtoul(str, 0L, 10);
-  if (expoNum < 0 || expoNum > 5) return ERR_ARG_INVALID;
+  if (expoNum < 0 || expoNum > 6) return ERR_ARG_INVALID;
   
   printf("Selecting exponential function #%d\n", expoNum);
   return 0;
@@ -516,6 +522,42 @@ void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
   }
 }
 
+void benchmark_expo_function_once(float (* function)(float, float), float base, float exponent)
+{
+  double finalTime = 0.0;
+  
+  struct timespec start, end;
+  int i = 0;
+  do
+  { 
+    timespec_get(&start, TIME_UTC);
+    function(base, exponent);
+    timespec_get(&end, TIME_UTC);
+    finalTime += end.tv_sec- start.tv_sec + 1e-9 * (end.tv_nsec- start.tv_nsec);
+    sleep(1); // Allow the registers and caches to rest
+    i++;
+  } while (i<benchmark);
+  double avg = finalTime / i;
+  float real_result = powf(base, exponent);
+  float custom_result = function(base, exponent);
+  float div = fabs(real_result - custom_result);
+  float percent_div = div / real_result;
+  printf("\n%.10f ^ %.10f: Benchmarking %d times took %.9f seconds, the average being %.9f seconds (%.0f nanoseconds). With Error of %.20f%%\n", base, exponent, i, finalTime, avg, avg * 1e+9, percent_div);
+}
+
+void benchmark_expo_function(float (* function)(float, float), float base)
+{
+  printf("Starting to benchmark %d times...\n", benchmark);
+  float exponent = 0.5f;
+  float toAdd = 0.5f;
+  for(int i = 0;i<22;i++)
+  {
+    benchmark_expo_function_once(function, base, exponent);
+    toAdd *= 0.5f;
+    exponent += toAdd;
+  }
+}
+
 /**
  * Starts the chosen implementation with all configured parameters.
  * @param path The path to the input file as a string. The file pointed to may
@@ -527,6 +569,41 @@ void callFunction(uint8_t *data, size_t width, size_t height, uint8_t *out) {
  * ERR_TOO_MANY_PIXELS if the image is to big.
  * */
 int start(char *path) {
+  if(expoNum > 0)
+  {
+    switch (expoNum)
+    {
+    case 1: // ASM-Haupt
+      benchmark_expo_function(asm_impl_custom_2_V1, 255.0f);
+      break;
+
+    case 2: // ASM-Slow
+      benchmark_expo_function(asm_impl_custom_2, 255.0f);  
+      break;
+
+    case 3: // C-Custom-Base
+      benchmark_expo_function(impl_custom_2, 255.0f);    
+      break;
+    
+    case 4: // C-Custom-Less Malloc
+      benchmark_expo_function(impl_custom_2_V1, 255.0f);      
+      break;
+
+    case 5: // C-Custom-Less Precision
+      benchmark_expo_function(impl_custom_2_V2, 255.0f); 
+      break;
+
+    case 6: // C-Normal
+      benchmark_expo_function(powf, 255.0f); 
+      break;    
+
+    default:
+      break;
+    }
+
+    return EXIT_SUCCESS;
+  }
+  
   input = fopen(path, "rb");
   if (input == NULL) {
     printf("Invalid Input file: Needs to be a path to a readable file, but was: %s\n", path);
@@ -634,7 +711,7 @@ int main(const int argc, char *argv[]) {
 
     case 'e':
       if ((err = prepExpo(optarg))) {
-        printf("Unknown exponential function. Please enter a number between 0 and 5. (was: %s)\n", optarg);
+        printf("Unknown exponential function. Please enter a number between 0 and 6. (was: %s)\n", optarg);
         exit(err);
       }
       break;

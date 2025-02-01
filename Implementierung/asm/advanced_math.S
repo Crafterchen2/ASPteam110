@@ -26,6 +26,7 @@ asm_impl_custom_sqrt_above_one:
 
     xor rcx, rcx
 
+    // Set low_ceiling to 1
     mov [rsp + 120], rcx
     mov [rsp + 128], rcx
     mov rax, 4294967296 // 1
@@ -33,6 +34,7 @@ asm_impl_custom_sqrt_above_one:
     mov [rsp + 144], rcx
     mov [rsp + 152], rcx
 
+    // Set high_ceiling to 2
     mov [rsp + 160], rcx
     mov [rsp + 168], rcx
     mov rax, 8589934592 // 2.0
@@ -40,7 +42,7 @@ asm_impl_custom_sqrt_above_one:
     mov [rsp + 184], rcx
     mov [rsp + 192], rcx
 
-    // current result
+    // zero out current_result
     mov [rsp + 80], rcx
     mov [rsp + 88], rcx
     mov [rsp + 96], rcx
@@ -67,6 +69,7 @@ asm_impl_custom_sqrt_above_one_first_while_start:
     lea rdx, [rsp + 160] // top ceiling
     call asm_left_shift_fixed_point_float_copy
 
+    // zero out current_result
     xor rcx, rcx
     mov [rsp + 80], rcx
     mov [rsp + 88], rcx
@@ -112,6 +115,7 @@ asm_impl_custom_sqrt_above_one_for_loop_start:
     cmp rax, 1
     je asm_impl_custom_sqrt_above_one_for_loop_end_2
 
+    // zero out current_result
     xor rcx, rcx
     mov [rsp + 0], rcx
     mov [rsp + 8], rcx
@@ -189,6 +193,7 @@ asm_impl_custom_sqrt_below_one:
 
     xor rcx, rcx
 
+    // set low_ceiling to 0.5
     mov [rsp + 120], rcx
     mov [rsp + 128], rcx
     mov rax, 2147483648 // 0.5
@@ -196,6 +201,7 @@ asm_impl_custom_sqrt_below_one:
     mov [rsp + 144], rcx
     mov [rsp + 152], rcx
 
+    // // set low_ceiling to 1
     mov [rsp + 160], rcx
     mov [rsp + 168], rcx
     mov rax, 4294967296 // 1
@@ -203,7 +209,7 @@ asm_impl_custom_sqrt_below_one:
     mov [rsp + 184], rcx
     mov [rsp + 192], rcx
 
-    // current result
+    // zero ut current_result
     mov [rsp + 80], rcx
     mov [rsp + 88], rcx
     mov [rsp + 96], rcx
@@ -230,6 +236,7 @@ asm_impl_custom_sqrt_below_one_first_while_start:
     lea rdx, [rsp + 120] // low ceiling
     call asm_right_shift_fixed_point_float_copy
 
+    // zero ut current_result
     xor rcx, rcx
     mov [rsp + 80], rcx
     mov [rsp + 88], rcx

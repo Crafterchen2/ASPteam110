@@ -5,7 +5,7 @@ benchmarktimes = 20
 benchmarkversion = 1
 split = -----------------------------------------------------------------------------------------------------------------------------------------------------
 CC = gcc
-Out = asm.out
+Out = asp.out
 OUT_ARGS = -g
 C_ARGS = -g -O2 -std=c17
 INCLUDES = asm inc

@@ -24,7 +24,8 @@ INC = $(patsubst %, -I"%", $(INCLUDES))
 $(Out): $(OBJECTS)
 	$(CC) $(OUT_ARGS) $(INC) -o $(Out) $^
 
-all: FORCE build run
+
+all: $(Out)
 
 # this just prints some info for debugging the makefile
 t:

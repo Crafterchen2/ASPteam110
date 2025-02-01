@@ -16,9 +16,9 @@ asm_right_shift_fixed_point_float_copy_V1:
     pop rsi
     pop rdi
 
-asm_right_shift_fixed_point_float_copy_loop_V1:
+.Lasm_right_shift_fixed_point_float_copy_loop_V1:
     sub rsi, 0
-    jz asm_right_shift_fixed_point_float_copy_end_V1
+    jz .Lasm_right_shift_fixed_point_float_copy_end_V1
 
     push rdi
     push rsi
@@ -30,9 +30,9 @@ asm_right_shift_fixed_point_float_copy_loop_V1:
     pop rdi
 
     dec rsi
-    jmp asm_right_shift_fixed_point_float_copy_loop_V1
+    jmp .Lasm_right_shift_fixed_point_float_copy_loop_V1
 
-asm_right_shift_fixed_point_float_copy_end_V1:
+.Lasm_right_shift_fixed_point_float_copy_end_V1:
     ret
 
 // void asm_left_shift_fixed_point_float_copy(fixed_point_float_representation* fixed_point_float, int times, fixed_point_float_representation* fixed_point_float_result);
@@ -48,9 +48,9 @@ asm_left_shift_fixed_point_float_copy_V1:
     pop rsi
     pop rdi
 
-asm_left_shift_fixed_point_float_copy_loop_V1:
+.Lasm_left_shift_fixed_point_float_copy_loop_V1:
     sub rsi, 0
-    jz asm_left_shift_fixed_point_float_copy_end_V1
+    jz .Lasm_left_shift_fixed_point_float_copy_end_V1
 
     push rdi
     push rsi
@@ -63,7 +63,7 @@ asm_left_shift_fixed_point_float_copy_loop_V1:
     pop rdi
 
     dec rsi
-    jmp asm_left_shift_fixed_point_float_copy_loop_V1
+    jmp .Lasm_left_shift_fixed_point_float_copy_loop_V1
 
-asm_left_shift_fixed_point_float_copy_end_V1:
+.Lasm_left_shift_fixed_point_float_copy_end_V1:
     ret    

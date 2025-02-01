@@ -67,12 +67,12 @@ asm_fixed_point_float_mul:
     mov r13, 0 // Counter
     mov r12, [rbx + 16]
     shr r12, 32
-first_loop_start:    
+.Lfirst_loop_start:    
     cmp r13, 32
-    je first_loop_end
+    je .Lfirst_loop_end
 
     test r12, 1
-    jz first_loop_continue
+    jz .Lfirst_loop_continue
 
     // rdi fixed_point_float
     // rsi times
@@ -91,21 +91,21 @@ first_loop_start:
     mov rsi, r14
     call asm_fixed_point_float_plus
     
-first_loop_continue:
+.Lfirst_loop_continue:
     inc r13
     shr r12
-    jmp first_loop_start
+    jmp .Lfirst_loop_start
 
-first_loop_end:
+.Lfirst_loop_end:
 
     mov r13, 0 // Counter
     mov r12, [rbx + 8]
-second_loop_start:    
+.Lsecond_loop_start:    
     cmp r13, 64
-    je second_loop_end
+    je .Lsecond_loop_end
 
     test r12, 1
-    jz second_loop_continue
+    jz .Lsecond_loop_continue
 
     // rdi fixed_point_float
     // rsi times
@@ -125,21 +125,21 @@ second_loop_start:
     mov rsi, r14
     call asm_fixed_point_float_plus
     
-second_loop_continue:
+.Lsecond_loop_continue:
     inc r13
     shr r12
-    jmp second_loop_start
+    jmp .Lsecond_loop_start
 
-second_loop_end:
+.Lsecond_loop_end:
 
     mov r13, 0 // Counter
     mov r12, [rbx]
-third_loop_start:    
+.Lthird_loop_start:    
     cmp r13, 64
-    je third_loop_end
+    je .Lthird_loop_end
 
     test r12, 1
-    jz third_loop_continue
+    jz .Lthird_loop_continue
 
     // rdi fixed_point_float
     // rsi times
@@ -159,22 +159,22 @@ third_loop_start:
     mov rsi, r14
     call asm_fixed_point_float_plus
     
-third_loop_continue:
+.Lthird_loop_continue:
     inc r13
     shr r12
-    jmp third_loop_start
+    jmp .Lthird_loop_start
 
-third_loop_end:
+.Lthird_loop_end:
 
     mov r13, 0 // Counter
     mov r12, [rbx + 16]
     mov r15, 0b10000000000000000000000000000000 // mask
-fourth_loop_start:    
+.Lfourth_loop_start:    
     cmp r13, 64
-    je fourth_loop_end
+    je .Lfourth_loop_end
 
     test r12, r15
-    jz fourth_loop_continue
+    jz .Lfourth_loop_continue
 
     // rdi fixed_point_float
     // rsi times
@@ -194,23 +194,23 @@ fourth_loop_start:
     mov rsi, r14
     call asm_fixed_point_float_plus
     
-fourth_loop_continue:
+.Lfourth_loop_continue:
     inc r13
     shr r15
-    jmp fourth_loop_start
+    jmp .Lfourth_loop_start
 
-fourth_loop_end:
+.Lfourth_loop_end:
 
 
     mov r13, 0 // Counter
     mov r12, [rbx + 24]
     mov r15, 0b1000000000000000000000000000000000000000000000000000000000000000 // mask
-fifth_loop_start:    
+.Lfifth_loop_start:    
     cmp r13, 64
-    je fifth_loop_end
+    je .Lfifth_loop_end
 
     test r12, r15
-    jz fifth_loop_continue
+    jz .Lfifth_loop_continue
 
     // rdi fixed_point_float
     // rsi times
@@ -230,22 +230,22 @@ fifth_loop_start:
     mov rsi, r14
     call asm_fixed_point_float_plus
     
-fifth_loop_continue:
+.Lfifth_loop_continue:
     inc r13
     shr r15
-    jmp fifth_loop_start
+    jmp .Lfifth_loop_start
 
-fifth_loop_end:
+.Lfifth_loop_end:
 
     mov r13, 0 // Counter
     mov r12, [rbx + 32]
     mov r15, 0b1000000000000000000000000000000000000000000000000000000000000000 // mask
-sixth_loop_start:    
+.Lsixth_loop_start:    
     cmp r13, 64
-    je sixth_loop_end
+    je .Lsixth_loop_end
 
     test r12, r15
-    jz sixth_loop_continue
+    jz .Lsixth_loop_continue
 
     // rdi fixed_point_float
     // rsi times
@@ -265,12 +265,12 @@ sixth_loop_start:
     mov rsi, r14
     call asm_fixed_point_float_plus
     
-sixth_loop_continue:
+.Lsixth_loop_continue:
     inc r13
     shr r15
-    jmp sixth_loop_start
+    jmp .Lsixth_loop_start
 
-sixth_loop_end:
+.Lsixth_loop_end:
 
     add rsp, 64
     pop rbx

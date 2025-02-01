@@ -43,12 +43,12 @@ asm_impl_custom_2:
     mov r12, [rsp + 56]
     shr r12, 32
 
-asm_impl_custom_2_first_loop_start:
+.Lasm_impl_custom_2_first_loop_start:
     cmp r13, 33
-    je asm_impl_custom_2_first_loop_end
+    je .Lasm_impl_custom_2_first_loop_end
 
     test r12, 1    
-    jz asm_impl_custom_2_first_loop_continue
+    jz .Lasm_impl_custom_2_first_loop_continue
 
     lea rdi, [rsp + 80] // base
     mov rsi, r13 // counter
@@ -72,11 +72,11 @@ asm_impl_custom_2_first_loop_start:
     lea rsi, [rsp] // result
     call asm_copy_fixed_point_float
 
-asm_impl_custom_2_first_loop_continue:
+.Lasm_impl_custom_2_first_loop_continue:
     inc r13
     shr r12
-    jmp asm_impl_custom_2_first_loop_start
-asm_impl_custom_2_first_loop_end:
+    jmp .Lasm_impl_custom_2_first_loop_start
+.Lasm_impl_custom_2_first_loop_end:
 
 
 
@@ -86,12 +86,12 @@ asm_impl_custom_2_first_loop_end:
 
     mov r13, 0 // counter
     mov r12, [rsp + 48] // exponent high bits
-asm_impl_custom_2_second_loop_start:
+.Lasm_impl_custom_2_second_loop_start:
     cmp r13, 64
-    je asm_impl_custom_2_second_loop_end
+    je .Lasm_impl_custom_2_second_loop_end
 
     test r12, 1    
-    jz asm_impl_custom_2_second_loop_continue
+    jz .Lasm_impl_custom_2_second_loop_continue
 
     lea rdi, [rsp + 80] // base
     mov rsi, r13 // counter
@@ -116,20 +116,20 @@ asm_impl_custom_2_second_loop_start:
     lea rsi, [rsp] // result
     call asm_copy_fixed_point_float
 
-asm_impl_custom_2_second_loop_continue:
+.Lasm_impl_custom_2_second_loop_continue:
     inc r13
     shr r12
-    jmp asm_impl_custom_2_second_loop_start
-asm_impl_custom_2_second_loop_end:
+    jmp .Lasm_impl_custom_2_second_loop_start
+.Lasm_impl_custom_2_second_loop_end:
 
     mov r13, 0 // counter
     mov r12, [rsp + 40] // exponent very high bits
-asm_impl_custom_2_third_loop_start:
+.Lasm_impl_custom_2_third_loop_start:
     cmp r13, 64
-    je asm_impl_custom_2_third_loop_end
+    je .Lasm_impl_custom_2_third_loop_end
 
     test r12, 1
-    jz asm_impl_custom_2_third_loop_continue
+    jz .Lasm_impl_custom_2_third_loop_continue
 
     lea rdi, [rsp + 80] // base
     mov rsi, r13 // counter
@@ -154,22 +154,22 @@ asm_impl_custom_2_third_loop_start:
     lea rsi, [rsp] // result
     call asm_copy_fixed_point_float
 
-asm_impl_custom_2_third_loop_continue:
+.Lasm_impl_custom_2_third_loop_continue:
     inc r13
     shr r12
-    jmp asm_impl_custom_2_third_loop_start
-asm_impl_custom_2_third_loop_end:
+    jmp .Lasm_impl_custom_2_third_loop_start
+.Lasm_impl_custom_2_third_loop_end:
 
 
     mov r13, 0
     mov r12, [rsp + 56] // middle bits
     mov r15, 0b100000000000000000000000000000000 // mask
-asm_impl_custom_2_fourth_loop_start:
+.Lasm_impl_custom_2_fourth_loop_start:
     cmp r13, 33
-    je asm_impl_custom_2_fourth_loop_end
+    je .Lasm_impl_custom_2_fourth_loop_end
 
     test r12, r15
-    jz asm_impl_custom_2_fourth_loop_continue
+    jz .Lasm_impl_custom_2_fourth_loop_continue
 
     lea rdi, [rsp + 80] // base
     mov rsi, r13 // counter
@@ -194,22 +194,22 @@ asm_impl_custom_2_fourth_loop_start:
     lea rsi, [rsp] // result
     call asm_copy_fixed_point_float
 
-asm_impl_custom_2_fourth_loop_continue:
+.Lasm_impl_custom_2_fourth_loop_continue:
     inc r13
     shr r15
-    jmp asm_impl_custom_2_fourth_loop_start
+    jmp .Lasm_impl_custom_2_fourth_loop_start
 
-asm_impl_custom_2_fourth_loop_end:
+.Lasm_impl_custom_2_fourth_loop_end:
 
     mov r13, 0
     mov r12, [rsp + 64] // middle bits
     mov r15, 0b1000000000000000000000000000000000000000000000000000000000000000 // mask
-asm_impl_custom_2_fifth_loop_start:
+.Lasm_impl_custom_2_fifth_loop_start:
     cmp r13, 64
-    je asm_impl_custom_2_fifth_loop_end
+    je .Lasm_impl_custom_2_fifth_loop_end
 
     test r12, r15
-    jz asm_impl_custom_2_fifth_loop_continue
+    jz .Lasm_impl_custom_2_fifth_loop_continue
 
     lea rdi, [rsp + 80] // base
     mov rsi, r13 // counter
@@ -235,22 +235,22 @@ asm_impl_custom_2_fifth_loop_start:
     lea rsi, [rsp] // result
     call asm_copy_fixed_point_float
 
-asm_impl_custom_2_fifth_loop_continue:
+.Lasm_impl_custom_2_fifth_loop_continue:
     inc r13
     shr r15
-    jmp asm_impl_custom_2_fifth_loop_start
+    jmp .Lasm_impl_custom_2_fifth_loop_start
 
-asm_impl_custom_2_fifth_loop_end:
+.Lasm_impl_custom_2_fifth_loop_end:
 
     mov r13, 0
     mov r12, [rsp + 72] // middle bits
     mov r15, 0b1000000000000000000000000000000000000000000000000000000000000000 // mask
-asm_impl_custom_2_sixth_loop_start:
+.Lasm_impl_custom_2_sixth_loop_start:
     cmp r13, 64
-    je asm_impl_custom_2_sixth_loop_end
+    je .Lasm_impl_custom_2_sixth_loop_end
 
     test r12, r15
-    jz asm_impl_custom_2_sixth_loop_continue
+    jz .Lasm_impl_custom_2_sixth_loop_continue
 
     lea rdi, [rsp + 80] // base
     mov rsi, r13 // counter
@@ -276,12 +276,12 @@ asm_impl_custom_2_sixth_loop_start:
     lea rsi, [rsp] // result
     call asm_copy_fixed_point_float
 
-asm_impl_custom_2_sixth_loop_continue:
+.Lasm_impl_custom_2_sixth_loop_continue:
     inc r13
     shr r15
-    jmp asm_impl_custom_2_sixth_loop_start
+    jmp .Lasm_impl_custom_2_sixth_loop_start
 
-asm_impl_custom_2_sixth_loop_end:
+.Lasm_impl_custom_2_sixth_loop_end:
 
     lea rdi, [rsp]
     call asm_convert_to_normal_float
@@ -293,7 +293,7 @@ asm_impl_custom_2_sixth_loop_end:
     or rax, r14
     movq xmm0, rax
 
-end:
+.Lend:
 
     add rsp, 200
     pop rbx

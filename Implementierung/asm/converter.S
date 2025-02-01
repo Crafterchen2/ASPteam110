@@ -59,14 +59,14 @@ asm_convert_to_normal_float:
     or rax, [rdi + 32]
     cmp rax, 0
 
-    jne asm_convert_to_normal_float_1
+    jne .Lasm_convert_to_normal_float_1
 
     movq xmm0, rax
     add rsp, 48
     pop r12
     ret
 
-asm_convert_to_normal_float_1:
+.Lasm_convert_to_normal_float_1:
     // [rsp] => temp
     // [rsp + 40] => fixed_point_float
     mov [rsp + 40], rdi
@@ -75,35 +75,35 @@ asm_convert_to_normal_float_1:
     call asm_copy_fixed_point_float
     
     mov r12, 0
-asm_convert_to_normal_float_first_loop_start:
+.Lasm_convert_to_normal_float_first_loop_start:
     lea rdi, [rsp]
     call asm_need_left_shift
     cmp rax, 0
-    je asm_convert_to_normal_float_first_loop_end
+    je .Lasm_convert_to_normal_float_first_loop_end
 
     dec r12
     lea rdi, [rsp]
     call asm_left_shift_fixed_point_float
 
-    jmp asm_convert_to_normal_float_first_loop_start
+    jmp .Lasm_convert_to_normal_float_first_loop_start
 
-asm_convert_to_normal_float_first_loop_end:
+.Lasm_convert_to_normal_float_first_loop_end:
 
     // jmp asm_convert_to_normal_float_second_loop_end
 
-asm_convert_to_normal_float_second_loop_start:
+.Lasm_convert_to_normal_float_second_loop_start:
     lea rdi, [rsp]
     call asm_need_right_shift
     cmp rax, 0
-    je asm_convert_to_normal_float_second_loop_end
+    je .Lasm_convert_to_normal_float_second_loop_end
 
     inc r12
     lea rdi, [rsp]
     call asm_right_shift_fixed_point_float
 
-    jmp asm_convert_to_normal_float_second_loop_start
+    jmp .Lasm_convert_to_normal_float_second_loop_start
 
-asm_convert_to_normal_float_second_loop_end:
+.Lasm_convert_to_normal_float_second_loop_end:
 
     mov rdi, 0
     mov rsi, r12
@@ -156,7 +156,7 @@ asm_convert_to_fixed_point:
     add r15, r13
     add r15, r14
     cmp r15, 0
-    jne asm_convert_to_fixed_point_normal
+    jne .Lasm_convert_to_fixed_point_normal
 
     xor rcx, rcx
     mov [rbx + 16], rcx
@@ -169,35 +169,35 @@ asm_convert_to_fixed_point:
     pop r15
     ret
 
-asm_convert_to_fixed_point_normal:
+.Lasm_convert_to_fixed_point_normal:
     sub r13, 127
     shl r14, 9
     add [rbx + 16], r14
 
     mov r15, 0 // counter
-asm_convert_to_fixed_point_first_for_start:
+.Lasm_convert_to_fixed_point_first_for_start:
     cmp r13, 0
-    jle asm_convert_to_fixed_point_first_for_end
+    jle .Lasm_convert_to_fixed_point_first_for_end
     dec r13
 
     mov rdi, rbx
     call asm_left_shift_fixed_point_float
 
-    jmp asm_convert_to_fixed_point_first_for_start
+    jmp .Lasm_convert_to_fixed_point_first_for_start
 
-asm_convert_to_fixed_point_first_for_end:
+.Lasm_convert_to_fixed_point_first_for_end:
 
-asm_convert_to_fixed_point_second_for_start:
+.Lasm_convert_to_fixed_point_second_for_start:
     cmp r13, 0
-    jge asm_convert_to_fixed_point_second_for_end
+    jge .Lasm_convert_to_fixed_point_second_for_end
     inc r13
 
     mov rdi, rbx
     call asm_right_shift_fixed_point_float
 
-    jmp asm_convert_to_fixed_point_second_for_start
+    jmp .Lasm_convert_to_fixed_point_second_for_start
 
-asm_convert_to_fixed_point_second_for_end:
+.Lasm_convert_to_fixed_point_second_for_end:
 
     add rsp, 32
 

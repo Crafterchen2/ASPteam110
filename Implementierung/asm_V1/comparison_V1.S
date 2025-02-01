@@ -36,34 +36,34 @@ asm_fixed_point_float_bigger_V1:
 
     mov rcx, [rdi]
     cmp rcx, [rsi]
-    jb asm_fixed_point_float_bigger_false_V1
-    ja asm_fixed_point_float_bigger_true_V1
+    jb .Lasm_fixed_point_float_bigger_false_V1
+    ja .Lasm_fixed_point_float_bigger_true_V1
 
     mov rcx, [rdi + 8]
     cmp rcx, [rsi + 8]
-    jb asm_fixed_point_float_bigger_false_V1
-    ja asm_fixed_point_float_bigger_true_V1
+    jb .Lasm_fixed_point_float_bigger_false_V1
+    ja .Lasm_fixed_point_float_bigger_true_V1
 
     mov rcx, [rdi + 16]
     cmp rcx, [rsi + 16]
-    jb asm_fixed_point_float_bigger_false_V1
-    ja asm_fixed_point_float_bigger_true_V1
+    jb .Lasm_fixed_point_float_bigger_false_V1
+    ja .Lasm_fixed_point_float_bigger_true_V1
 
     mov rcx, [rdi + 24]
     cmp rcx, [rsi + 24]
-    jb asm_fixed_point_float_bigger_false_V1
-    ja asm_fixed_point_float_bigger_true_V1
+    jb .Lasm_fixed_point_float_bigger_false_V1
+    ja .Lasm_fixed_point_float_bigger_true_V1
 
     mov rcx, [rdi + 32]
     cmp rcx, [rsi + 32]
-    jb asm_fixed_point_float_bigger_false_V1
-    ja asm_fixed_point_float_bigger_true_V1
+    jb .Lasm_fixed_point_float_bigger_false_V1
+    ja .Lasm_fixed_point_float_bigger_true_V1
 
-asm_fixed_point_float_bigger_false_V1:
+.Lasm_fixed_point_float_bigger_false_V1:
     mov rax, 0
     ret
 
-asm_fixed_point_float_bigger_true_V1:
+.Lasm_fixed_point_float_bigger_true_V1:
     mov rax, 1
     ret
 
@@ -72,33 +72,33 @@ asm_fixed_point_float_smaller_V1:
 
     mov rcx, [rdi]
     cmp rcx, [rsi]
-    ja asm_fixed_point_float_smaller_false_V1
-    jb asm_fixed_point_float_smaller_true_V1
+    ja .Lasm_fixed_point_float_smaller_false_V1
+    jb .Lasm_fixed_point_float_smaller_true_V1
 
     mov rcx, [rdi + 8]
     cmp rcx, [rsi + 8]
-    ja asm_fixed_point_float_smaller_false_V1
-    jb asm_fixed_point_float_smaller_true_V1
+    ja .Lasm_fixed_point_float_smaller_false_V1
+    jb .Lasm_fixed_point_float_smaller_true_V1
 
     mov rcx, [rdi + 16]
     cmp rcx, [rsi + 16]
-    ja asm_fixed_point_float_smaller_false_V1
-    jb asm_fixed_point_float_smaller_true_V1
+    ja .Lasm_fixed_point_float_smaller_false_V1
+    jb .Lasm_fixed_point_float_smaller_true_V1
 
     mov rcx, [rdi + 24]
     cmp rcx, [rsi + 24]
-    ja asm_fixed_point_float_smaller_false_V1
-    jb asm_fixed_point_float_smaller_true_V1
+    ja .Lasm_fixed_point_float_smaller_false_V1
+    jb .Lasm_fixed_point_float_smaller_true_V1
 
     mov rcx, [rdi + 32]
     cmp rcx, [rsi + 32]
-    ja asm_fixed_point_float_smaller_false_V1
-    jb asm_fixed_point_float_smaller_true_V1
+    ja .Lasm_fixed_point_float_smaller_false_V1
+    jb .Lasm_fixed_point_float_smaller_true_V1
 
-asm_fixed_point_float_smaller_false_V1:
+.Lasm_fixed_point_float_smaller_false_V1:
     mov rax, 0
     ret
 
-asm_fixed_point_float_smaller_true_V1:
+.Lasm_fixed_point_float_smaller_true_V1:
     mov rax, 1
     ret    

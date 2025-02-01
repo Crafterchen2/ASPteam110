@@ -1,0 +1,43 @@
+255.0000000000 ^ 0.5000000000: Benchmarking 10 times took 0.000127410 seconds, the average being 0.000012741 seconds (12741 nanoseconds). With Error of 0.00000047777120926185%
+
+255.0000000000 ^ 0.7500000000: Benchmarking 10 times took 0.000349678 seconds, the average being 0.000034968 seconds (34968 nanoseconds). With Error of 0.00000047823891691223%
+
+255.0000000000 ^ 0.8750000000: Benchmarking 10 times took 0.000695979 seconds, the average being 0.000069598 seconds (69598 nanoseconds). With Error of 0.00000011961823531692%
+
+255.0000000000 ^ 0.9375000000: Benchmarking 10 times took 0.001045995 seconds, the average being 0.000104600 seconds (104600 nanoseconds). With Error of 0.00000059222492154731%
+
+255.0000000000 ^ 0.9687500000: Benchmarking 10 times took 0.001441041 seconds, the average being 0.000144104 seconds (144104 nanoseconds). With Error of 0.00000106727304682863%
+
+255.0000000000 ^ 0.9843750000: Benchmarking 10 times took 0.002006753 seconds, the average being 0.000200675 seconds (200675 nanoseconds). With Error of 0.00000039150143038569%
+
+255.0000000000 ^ 0.9921875000: Benchmarking 10 times took 0.002453061 seconds, the average being 0.000245306 seconds (245306 nanoseconds). With Error of 0.00000037491449234039%
+
+255.0000000000 ^ 0.9960937500: Benchmarking 10 times took 0.003307397 seconds, the average being 0.000330740 seconds (330740 nanoseconds). With Error of 0.00000012229548929099%
+
+255.0000000000 ^ 0.9980468750: Benchmarking 10 times took 0.003931512 seconds, the average being 0.000393151 seconds (393151 nanoseconds). With Error of 0.00000096783242042875%
+
+255.0000000000 ^ 0.9990234375: Benchmarking 10 times took 0.004709244 seconds, the average being 0.000470924 seconds (470924 nanoseconds). With Error of 0.00000222603375732433%
+
+255.0000000000 ^ 0.9995117188: Benchmarking 10 times took 0.004979620 seconds, the average being 0.000497962 seconds (497962 nanoseconds). With Error of 0.00000228001954383217%
+
+255.0000000000 ^ 0.9997558594: Benchmarking 10 times took 0.005780469 seconds, the average being 0.000578047 seconds (578047 nanoseconds). With Error of 0.00000179758183094236%
+
+255.0000000000 ^ 0.9998779297: Benchmarking 10 times took 0.005952820 seconds, the average being 0.000595282 seconds (595282 nanoseconds). With Error of 0.00000125745646073483%
+
+255.0000000000 ^ 0.9999389648: Benchmarking 10 times took 0.006358171 seconds, the average being 0.000635817 seconds (635817 nanoseconds). With Error of 0.00000155632437781605%
+
+255.0000000000 ^ 0.9999694824: Benchmarking 10 times took 0.007387129 seconds, the average being 0.000738713 seconds (738713 nanoseconds). With Error of 0.00000125681867757521%
+
+255.0000000000 ^ 0.9999847412: Benchmarking 10 times took 0.008579519 seconds, the average being 0.000857952 seconds (857952 nanoseconds). With Error of 0.00000155592965711548%
+
+255.0000000000 ^ 0.9999923706: Benchmarking 10 times took 0.008508268 seconds, the average being 0.000850827 seconds (850827 nanoseconds). With Error of 0.00000215427303373872%
+
+255.0000000000 ^ 0.9999961853: Benchmarking 10 times took 0.008819038 seconds, the average being 0.000881904 seconds (881904 nanoseconds). With Error of 0.00000299198268294276%
+
+255.0000000000 ^ 0.9999980927: Benchmarking 10 times took 0.009929185 seconds, the average being 0.000992918 seconds (992918 nanoseconds). With Error of 0.00000293211201096710%
+
+255.0000000000 ^ 0.9999990463: Benchmarking 10 times took 0.010126058 seconds, the average being 0.001012606 seconds (1012606 nanoseconds). With Error of 0.00000239354812947568%
+
+255.0000000000 ^ 0.9999995232: Benchmarking 10 times took 0.011894943 seconds, the average being 0.001189494 seconds (1189494 nanoseconds). With Error of 0.00000263289598478877%
+
+255.0000000000 ^ 0.9999997616: Benchmarking 10 times took 0.012213962 seconds, the average being 0.001221396 seconds (1221396 nanoseconds). With Error of 0.00000227386180995381%

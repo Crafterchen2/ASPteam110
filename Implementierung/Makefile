@@ -85,6 +85,18 @@ run: FORCE
 # for HDR	
 	./$(Out) -o ../test-out-4.pgm --coeffs 0.2627,0.6780,0.0593 --gamma $(gamma) $(inputfile)
 
+#
+#	Benchmark
+#
+
+benchmark_asan: Out := $(ASAN_OUT)
+benchmark_asan: benchmark_0
+
+benchmark_lsan: Out := $(LSAN_OUT)
+benchmark_lsan: benchmark_0
+
+benchmark_ubsan: Out := $(UBSAN_OUT)
+benchmark_ubsan: benchmark_0
 
 benchmark_all: FORCE benchmark_0 benchmark_1 benchmark_2 benchmark_3 benchmark_4 benchmark_5 benchmark_6
 benchmark_0: benchmarkversion = 0

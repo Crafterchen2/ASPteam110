@@ -1,1 +1,0 @@
-gcc -std=c17 -g -Wall -O0 -o test test.c asm.S

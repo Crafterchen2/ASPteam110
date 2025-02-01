@@ -9,6 +9,17 @@ Ein RGB-Bild soll in ein graustufen-Bild umgewandelt werden und anschliesend Gam
 
 iteration über jeden Pixel. Erst graustufen umwandlung und dann gammakorektur
 
+| Version                  | Mit Result caching | Verbessertes POW | Sprache      | Push / Pop reduktion |
+|--------------------------|--------------------|------------------|--------------|----------------------|
+| Hauptimplementation (V0) | JA                 | JA               | Nur Assembly | JA                   |
+| V1                       | NEIN               | JA               | Nur Assembly | JA                   |
+| V2                       | NEIN               | JA               | Nur Assembly | NEIN                 |
+| V3                       | JA                 | NEIN             | Nur Assembly | JA                   |
+| V4                       | NEIN               | NEIN             | Nur Assembly | NEIN                 |
+| V5                       | NEIN               | NEIN             | Nur Assembly | NEIN                 |
+| V6                       | NEIN               | NEIN             | Nur C        | NEIN                 |
+
+
 ### Zusammenfassung des POW Algorithmus
 Umwandlung der Floats von IEEE 754 in Fixed Point Format (320 bit)
 Nutzung der Darstellung von Zahlen in Fixed Point Format

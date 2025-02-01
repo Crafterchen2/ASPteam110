@@ -4,3 +4,4 @@
 #3: Result Caching  + slower pow function
 #4: Less Push/Pops  + slower pow function
 #5: Naive           + slower pow function
+#6: Basic raw C

@@ -48,7 +48,7 @@ gamma_correct:
 
     # check for success
     cmp rax, -1
-    je .error
+    je .Lerror
     
     # calculate how many pixels
     mov rax, rsi
@@ -63,27 +63,27 @@ gamma_correct:
 
     sub rsp, 512
     mov rax, 0
-.zero_out:
+.Lzero_out:
     cmp rax, 32
-    je .zero_out_finished
+    je .Lzero_out_finished
     mov QWORD PTR [rsp + rax * 8], 0
     inc rax
-    jmp .zero_out
-.zero_out_finished:
+    jmp .Lzero_out
+.Lzero_out_finished:
     # do actual correction
-    .l2:
+.L2:
     movzx r9D, BYTE PTR [r13]
     cvtsi2ss xmm0, r9D
     mov al, BYTE PTR [rsp + r9]
     cmp al, 0
-    je .value_not_there
+    je .Lvalue_not_there
 
     mov bl, BYTE PTR [rsp + r9 + 256]
     mov BYTE PTR [r13], bl
 
-    jmp .l2end
+    jmp .L2end
 
-.value_not_there:
+.Lvalue_not_there:
     # call pow
     mov rax, 255
     cvtsi2ss xmm5, rax
@@ -98,20 +98,20 @@ gamma_correct:
     mov BYTE PTR [rsp + r9 + 256], bl
     mov BYTE PTR [rsp + r9], 1
 
-    .l2end:
+.L2end:
     # increment the pixel
     add r13, 1 # (each pixel is one byte)
 
     # do the loop
     sub r12, 1 
-    jnc .l2
+    jnc .L2
     //sub rdx, 1
     //jnc .l2 # if rdx was 0 we are done
-    jmp .ende
-    .error:
+    jmp .Lende
+.Lerror:
     mov rax, -1
     ret
-    .ende:
+.Lende:
     add rsp, 512
     pop rbx
     pop r13
@@ -141,7 +141,7 @@ gamma_correct:
     # check that a+b+c != 0
     movq r9, xmm4
     cmp r9, 0
-    je .err
+    je .Lerr
 
     # const uint8_t* img    = rdi
     # size_t width          = rsi
@@ -155,7 +155,7 @@ gamma_correct:
     # float a+b+c           = xmm4
 
     # iterate over all values
-    .l1:
+ .L1:
     # get the color components (movezx to ensure rest of register is 0)
     movzx r9D, BYTE PTR [rdi]
     cvtsi2ss xmm5, r9D
@@ -191,13 +191,13 @@ gamma_correct:
 
     # do the loop
     sub rax, 1 
-    jnc .l1 # if rax was 0 we need to decrement rdx
+    jnc .L1 # if rax was 0 we need to decrement rdx
     sub rdx, 1
-    jnc .l1 # if rdx was 0 we are done
+    jnc .L1 # if rdx was 0 we are done
 
     mov rax, 0
-    jmp .end
-    .err:
+    jmp .Lend
+.Lerr:
     mov rax, -1
-    .end:
-ret
+.Lend:
+    ret

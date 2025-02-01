@@ -48,7 +48,7 @@ gamma_correct_V1:
 
     # check for success
     cmp rax, -1
-    je .error_V1
+    je .Lerror_V1
     
     # calculate how many pixels
     mov rax, rsi
@@ -61,7 +61,7 @@ gamma_correct_V1:
     mov r12, rax
     mov r13, rcx
 
-    .l2_V1:
+.L2_V1:
 
     movzx r9D, BYTE PTR [r13]
     cvtsi2ss xmm0, r9D
@@ -78,20 +78,20 @@ gamma_correct_V1:
     cvtss2si rbx, xmm0
     mov BYTE PTR [r13], bl
 
-    .l2end_V1:
+.L2end_V1:
     # increment the pixel
     add r13, 1 # (each pixel is one byte)
 
     # do the loop
     sub r12, 1 
-    jnc .l2_V1
+    jnc .L2_V1
     //sub rdx, 1
     //jnc .l2 # if rdx was 0 we are done
-    jmp .ende_V1
-    .error_V1:
+    jmp .Lende_V1
+.Lerror_V1:
     mov rax, -1
     ret
-    .ende_V1:
+.Lende_V1:
     pop rbx
     pop r13
     pop r12
@@ -120,7 +120,7 @@ gamma_correct_V1:
     # check that a+b+c != 0
     cvtss2si r9, xmm4
     cmp r9, 0
-    je .err_V1
+    je .Lerr_V1
 
     # const uint8_t* img    = rdi
     # size_t width          = rsi
@@ -134,7 +134,7 @@ gamma_correct_V1:
     # float a+b+c           = xmm4
 
     # iterate over all values
-    .l1_V1:
+.L1_V1:
     # get the color components (movezx to ensure rest of register is 0)
     movzx r9D, BYTE PTR [rdi]
     cvtsi2ss xmm5, r9D
@@ -170,13 +170,13 @@ gamma_correct_V1:
 
     # do the loop
     sub rax, 1 
-    jnc .l1_V1 # if rax was 0 we need to decrement rdx
+    jnc .L1_V1 # if rax was 0 we need to decrement rdx
     sub rdx, 1
-    jnc .l1_V1 # if rdx was 0 we are done
+    jnc .L1_V1 # if rdx was 0 we are done
 
     mov rax, 0
-    jmp .end_V1
-    .err_V1:
+    jmp .Lend_V1
+.Lerr_V1:
     mov rax, -1
-    .end_V1:
-ret
+.Lend_V1:
+    ret

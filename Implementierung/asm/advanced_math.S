@@ -54,12 +54,12 @@ asm_impl_custom_sqrt_above_one:
     lea rdx, [rsp + 80] // current_result
     call asm_fixed_point_float_mul
 
-asm_impl_custom_sqrt_above_one_first_while_start:
+.Lasm_impl_custom_sqrt_above_one_first_while_start:
     lea rdi, [rsp + 80] // current result
     mov rsi, [rsp + 200] // fixed_point_float_target
     call asm_fixed_point_float_smaller
     cmp rax, 0
-    je asm_impl_custom_sqrt_above_one_first_while_end
+    je .Lasm_impl_custom_sqrt_above_one_first_while_end
 
     lea rdi, [rsp + 120] // low ceiling
     call asm_left_shift_fixed_point_float
@@ -82,14 +82,14 @@ asm_impl_custom_sqrt_above_one_first_while_start:
     lea rdx, [rsp + 80] // current_result
     call asm_fixed_point_float_mul
 
-    jmp asm_impl_custom_sqrt_above_one_first_while_start
+    jmp .Lasm_impl_custom_sqrt_above_one_first_while_start
 
-asm_impl_custom_sqrt_above_one_first_while_end:
+.Lasm_impl_custom_sqrt_above_one_first_while_end:
 
-mov r12, 0 // counter
-asm_impl_custom_sqrt_above_one_for_loop_start:
+    mov r12, 0 // counter
+.Lasm_impl_custom_sqrt_above_one_for_loop_start:
     cmp r12, MAX_SQRT_ITERATION
-    je asm_impl_custom_sqrt_above_one_for_loop_end
+    je .Lasm_impl_custom_sqrt_above_one_for_loop_end
 
     //cmp r12, 3
     //je asm_impl_custom_sqrt_above_one_for_loop_end
@@ -113,7 +113,7 @@ asm_impl_custom_sqrt_above_one_for_loop_start:
     lea rsi, [rsp + 160]
     call asm_fixed_point_float_bigger
     cmp rax, 1
-    je asm_impl_custom_sqrt_above_one_for_loop_end_2
+    je .Lasm_impl_custom_sqrt_above_one_for_loop_end_2
 
     // zero out current_result
     xor rcx, rcx
@@ -132,28 +132,28 @@ asm_impl_custom_sqrt_above_one_for_loop_start:
     mov rsi, [rsp + 200] // target
     call asm_fixed_point_float_same
     cmp rax, 1
-    je asm_impl_custom_sqrt_above_one_for_loop_end // => middle has the result
+    je .Lasm_impl_custom_sqrt_above_one_for_loop_end // => middle has the result
 
     lea rdi, [rsp] // squared_middle
     mov rsi, [rsp + 200] // target
     call asm_fixed_point_float_smaller
     cmp rax, 1
-    je asm_impl_custom_sqrt_above_one_for_loop_point_1
+    je .Lasm_impl_custom_sqrt_above_one_for_loop_point_1
 
     lea rsi, [rsp + 160] // top_ceiling
-    jmp asm_impl_custom_sqrt_above_one_for_loop_point_2
+    jmp .Lasm_impl_custom_sqrt_above_one_for_loop_point_2
 
-asm_impl_custom_sqrt_above_one_for_loop_point_1:
+.Lasm_impl_custom_sqrt_above_one_for_loop_point_1:
     lea rsi, [rsp + 120] // low_ceiling
 
-asm_impl_custom_sqrt_above_one_for_loop_point_2:
+.Lasm_impl_custom_sqrt_above_one_for_loop_point_2:
     lea rdi, [rsp + 40] // middle
     call asm_copy_fixed_point_float
-asm_impl_custom_sqrt_above_one_for_loop_continue:
+.Lasm_impl_custom_sqrt_above_one_for_loop_continue:
     inc r12
-    jmp asm_impl_custom_sqrt_above_one_for_loop_start
+    jmp .Lasm_impl_custom_sqrt_above_one_for_loop_start
 
-asm_impl_custom_sqrt_above_one_for_loop_end:
+.Lasm_impl_custom_sqrt_above_one_for_loop_end:
 
     lea rdi, [rsp + 40] // middle
     mov rsi, [rsp + 208] // result
@@ -164,7 +164,7 @@ asm_impl_custom_sqrt_above_one_for_loop_end:
     pop r12
     ret
 
-asm_impl_custom_sqrt_above_one_for_loop_end_2:
+.Lasm_impl_custom_sqrt_above_one_for_loop_end_2:
     lea rdi, [rsp + 120] // middle
     mov rsi, [rsp + 208] // result
     call asm_copy_fixed_point_float
@@ -221,12 +221,12 @@ asm_impl_custom_sqrt_below_one:
     lea rdx, [rsp + 80] // current_result
     call asm_fixed_point_float_mul
 
-asm_impl_custom_sqrt_below_one_first_while_start:
+.Lasm_impl_custom_sqrt_below_one_first_while_start:
     lea rdi, [rsp + 80] // current result
     mov rsi, [rsp + 200] // fixed_point_float_target
     call asm_fixed_point_float_bigger
     cmp rax, 0
-    je asm_impl_custom_sqrt_below_one_first_while_end
+    je .Lasm_impl_custom_sqrt_below_one_first_while_end
 
     lea rdi, [rsp + 160] // top ceiling
     call asm_right_shift_fixed_point_float
@@ -249,14 +249,14 @@ asm_impl_custom_sqrt_below_one_first_while_start:
     lea rdx, [rsp + 80] // current_result
     call asm_fixed_point_float_mul
 
-    jmp asm_impl_custom_sqrt_below_one_first_while_start
+    jmp .Lasm_impl_custom_sqrt_below_one_first_while_start
 
-asm_impl_custom_sqrt_below_one_first_while_end:
+.Lasm_impl_custom_sqrt_below_one_first_while_end:
 
     mov r12, 0 // counter
-asm_impl_custom_sqrt_below_one_for_loop_start:
+.Lasm_impl_custom_sqrt_below_one_for_loop_start:
     cmp r12, MAX_SQRT_ITERATION
-    je asm_impl_custom_sqrt_below_one_for_loop_end
+    je .Lasm_impl_custom_sqrt_below_one_for_loop_end
 
     lea rdi, [rsp + 160] // top_ceiling
     lea rsi, [rsp + 40] // middle
@@ -277,7 +277,7 @@ asm_impl_custom_sqrt_below_one_for_loop_start:
     lea rsi, [rsp + 160]
     call asm_fixed_point_float_bigger
     cmp rax, 1
-    je asm_impl_custom_sqrt_below_one_for_loop_end_2
+    je .Lasm_impl_custom_sqrt_below_one_for_loop_end_2
 
     xor rcx, rcx
     mov [rsp + 0], rcx
@@ -295,28 +295,28 @@ asm_impl_custom_sqrt_below_one_for_loop_start:
     mov rsi, [rsp + 200] // target
     call asm_fixed_point_float_same
     cmp rax, 1
-    je asm_impl_custom_sqrt_below_one_for_loop_end // => middle has the result
+    je .Lasm_impl_custom_sqrt_below_one_for_loop_end // => middle has the result
 
     lea rdi, [rsp] // squared_middle
     mov rsi, [rsp + 200] // target
     call asm_fixed_point_float_smaller
     cmp rax, 1
-    je asm_impl_custom_sqrt_below_one_for_loop_point_1
+    je .Lasm_impl_custom_sqrt_below_one_for_loop_point_1
 
     lea rsi, [rsp + 160] // top_ceiling
-    jmp asm_impl_custom_sqrt_below_one_for_loop_point_2
+    jmp .Lasm_impl_custom_sqrt_below_one_for_loop_point_2
 
-asm_impl_custom_sqrt_below_one_for_loop_point_1:
+.Lasm_impl_custom_sqrt_below_one_for_loop_point_1:
     lea rsi, [rsp + 120] // low_ceiling
 
-asm_impl_custom_sqrt_below_one_for_loop_point_2:
+.Lasm_impl_custom_sqrt_below_one_for_loop_point_2:
     lea rdi, [rsp + 40] // middle
     call asm_copy_fixed_point_float
-asm_impl_custom_sqrt_below_one_for_loop_continue:
+.Lasm_impl_custom_sqrt_below_one_for_loop_continue:
     inc r12
-    jmp asm_impl_custom_sqrt_below_one_for_loop_start
+    jmp .Lasm_impl_custom_sqrt_below_one_for_loop_start
 
-asm_impl_custom_sqrt_below_one_for_loop_end:
+.Lasm_impl_custom_sqrt_below_one_for_loop_end:
 
     lea rdi, [rsp + 40] // middle
     mov rsi, [rsp + 208] // result
@@ -327,7 +327,7 @@ asm_impl_custom_sqrt_below_one_for_loop_end:
     pop r12
     ret
 
-asm_impl_custom_sqrt_below_one_for_loop_end_2:
+.Lasm_impl_custom_sqrt_below_one_for_loop_end_2:
     lea rdi, [rsp + 120] // middle
     mov rsi, [rsp + 208] // result
     call asm_copy_fixed_point_float
@@ -361,15 +361,15 @@ asm_impl_custom_power_of_one_half:
     mov rsi, [rsp]
 
     cmp rax, 1
-    je asm_impl_custom_power_of_one_half_smaller
+    je .Lasm_impl_custom_power_of_one_half_smaller
 
     call asm_impl_custom_sqrt_above_one
-    jmp asm_impl_custom_power_of_one_half_end
+    jmp .Lasm_impl_custom_power_of_one_half_end
 
-asm_impl_custom_power_of_one_half_smaller:
+.Lasm_impl_custom_power_of_one_half_smaller:
     call asm_impl_custom_sqrt_below_one
 
-asm_impl_custom_power_of_one_half_end:
+.Lasm_impl_custom_power_of_one_half_end:
     pop rsi
     pop rdi
     add rsp, 40
@@ -393,7 +393,7 @@ asm_impl_custom_multiple_power_of_two:
     mov r13, rsi
 
     cmp rsi, 0
-    je asm_impl_custom_multiple_power_of_two_1
+    je .Lasm_impl_custom_multiple_power_of_two_1
 
     mov rdi, [rsp + 16]
     lea rsi, [rsp + 64]
@@ -401,9 +401,9 @@ asm_impl_custom_multiple_power_of_two:
     
     mov r12, 1 // counter
 
-asm_impl_custom_multiple_power_of_two_first_loop_start:
+.Lasm_impl_custom_multiple_power_of_two_first_loop_start:
     cmp r12, r13
-    jge asm_impl_custom_multiple_power_of_two_first_loop_end
+    jge .Lasm_impl_custom_multiple_power_of_two_first_loop_end
 
     // clear temp
     xor rcx, rcx
@@ -424,13 +424,13 @@ asm_impl_custom_multiple_power_of_two_first_loop_start:
     call asm_copy_fixed_point_float
 
     inc r12
-    jmp asm_impl_custom_multiple_power_of_two_first_loop_start
-asm_impl_custom_multiple_power_of_two_first_loop_end:
+    jmp .Lasm_impl_custom_multiple_power_of_two_first_loop_start
+.Lasm_impl_custom_multiple_power_of_two_first_loop_end:
 
     mov r12, 0 // counter
-asm_impl_custom_multiple_power_of_two_second_loop_start:
+.Lasm_impl_custom_multiple_power_of_two_second_loop_start:
     cmp r12, r13
-    jle asm_impl_custom_multiple_power_of_two_second_loop_end
+    jle .Lasm_impl_custom_multiple_power_of_two_second_loop_end
 
     // clear temp
     xor rcx, rcx
@@ -450,8 +450,8 @@ asm_impl_custom_multiple_power_of_two_second_loop_start:
     call asm_copy_fixed_point_float
 
     dec r12
-    jmp asm_impl_custom_multiple_power_of_two_second_loop_start
-asm_impl_custom_multiple_power_of_two_second_loop_end:
+    jmp .Lasm_impl_custom_multiple_power_of_two_second_loop_start
+.Lasm_impl_custom_multiple_power_of_two_second_loop_end:
     lea rdi, [rsp + 64]
     mov rsi, [rsp]
     call asm_copy_fixed_point_float
@@ -461,7 +461,7 @@ asm_impl_custom_multiple_power_of_two_second_loop_end:
     pop r12
     ret
 
-asm_impl_custom_multiple_power_of_two_1:
+.Lasm_impl_custom_multiple_power_of_two_1:
 // return 1
     xor rcx, rcx
     mov [rdx], rcx

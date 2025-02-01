@@ -48,7 +48,7 @@ gamma_correct_V3:
 
     # check for success
     cmp rax, -1
-    je .error_V3
+    je .Lerror_V3
     
     # calculate how many pixels
     mov rax, rsi
@@ -63,27 +63,27 @@ gamma_correct_V3:
 
     sub rsp, 512
     mov rax, 0
-.zero_out_V3:
+.Lzero_out_V3:
     cmp rax, 32
-    je .zero_out_finished_V3
+    je .Lzero_out_finished_V3
     mov QWORD PTR [rsp + rax * 8], 0
     inc rax
-    jmp .zero_out_V3
-.zero_out_finished_V3:
+    jmp .Lzero_out_V3
+.Lzero_out_finished_V3:
     # do actual correction
-    .l2_V3:
+.L2_V3:
     movzx r9D, BYTE PTR [r13]
     cvtsi2ss xmm0, r9D
     mov al, BYTE PTR [rsp + r9]
     cmp al, 0
-    je .value_not_there_V3
+    je .Lvalue_not_there_V3
 
     mov bl, BYTE PTR [rsp + r9 + 256]
     mov BYTE PTR [r13], bl
 
-    jmp .l2end_V3
+    jmp .L2end_V3
 
-.value_not_there_V3:
+.Lvalue_not_there_V3:
     # call pow
     mov rax, 255
     cvtsi2ss xmm5, rax
@@ -98,20 +98,20 @@ gamma_correct_V3:
     mov BYTE PTR [rsp + r9 + 256], bl
     mov BYTE PTR [rsp + r9], 1
 
-    .l2end_V3:
+.L2end_V3:
     # increment the pixel
     add r13, 1 # (each pixel is one byte)
 
     # do the loop
     sub r12, 1 
-    jnc .l2_V3
+    jnc .L2_V3
     //sub rdx, 1
     //jnc .l2 # if rdx was 0 we are done
-    jmp .ende_V3
-    .error_V3:
+    jmp .Lende_V3
+    .Lerror_V3:
     mov rax, -1
     ret
-    .ende_V3:
+    .Lende_V3:
     add rsp, 512
     pop rbx
     pop r13
@@ -141,7 +141,7 @@ gamma_correct_V3:
     # check that a+b+c != 0
     movq r9, xmm4
     cmp r9, 0
-    je .err_V3
+    je .Lerr_V3
 
     # const uint8_t* img    = rdi
     # size_t width          = rsi
@@ -155,7 +155,7 @@ gamma_correct_V3:
     # float a+b+c           = xmm4
 
     # iterate over all values
-    .l1_V3:
+    .L1_V3:
     # get the color components (movezx to ensure rest of register is 0)
     movzx r9D, BYTE PTR [rdi]
     cvtsi2ss xmm5, r9D
@@ -191,13 +191,13 @@ gamma_correct_V3:
 
     # do the loop
     sub rax, 1 
-    jnc .l1_V3 # if rax was 0 we need to decrement rdx
+    jnc .L1_V3 # if rax was 0 we need to decrement rdx
     sub rdx, 1
-    jnc .l1_V3 # if rdx was 0 we are done
+    jnc .L1_V3 # if rdx was 0 we are done
 
     mov rax, 0
-    jmp .end_V3
-    .err_V3:
+    jmp .Lend_V3
+.Lerr_V3:
     mov rax, -1
-    .end_V3:
-ret
+.Lend_V3:
+    ret

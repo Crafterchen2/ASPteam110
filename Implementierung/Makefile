@@ -2,13 +2,6 @@ inputfile = ../examples/mandrill.ppm
 gamma = 1.0
 opt = O2
 benchmarktimes = 20
-benchmark_0: benchmarkversion = 0
-benchmark_1: benchmarkversion = 1
-benchmark_2: benchmarkversion = 2
-benchmark_3: benchmarkversion = 3
-benchmark_4: benchmarkversion = 4
-benchmark_5: benchmarkversion = 5
-benchmark_6: benchmarkversion = 6
 split = -----------------------------------------------------------------------------------------------------------------------------------------------------
 CC := gcc
 Out := asp.out 
@@ -19,6 +12,11 @@ INCLUDES := asm inc
 ASM_ARGS := -g -O2
 buildDIR := build
 
+ASAN_OUT := asp_asan.out
+UBSAN_OUT := asp_ubsan.out
+LSAN_OUT := asp_lsan.out
+# when switching betwen asan, ubsan, lsan or without them please make clean first
+
 # auto generated variables
 SOURCES_ASM := $(shell find . -name '*.S')
 SOURCES_C := $(shell find . -name '*.c')
@@ -27,21 +25,19 @@ OBJECTS_C = $(patsubst ./%.c, $(buildDIR)/%_C.o, $(SOURCES_C))
 OBJECTS = $(OBJECTS_ASM) $(OBJECTS_C)
 INC = $(patsubst %, -I"%", $(INCLUDES))
 
+build: $(Out)
 # compile the programm
 $(Out): $(OBJECTS)
 	$(CC) $(OUT_ARGS) $(INC) -o $(Out) $^ $(LINKER_ARGS)
 
 
 all: $(Out)
-
-# this just prints some info for debugging the makefile
-t:
-	@echo "ASM"
-	@echo $(SOURCES_ASM)
-	@echo "C"
-	@echo $(SOURCES_C)
-	@echo "OBJ"
-	@echo $(OBJECTS)
+	make cleanBuildDir
+	make asan
+	make cleanBuildDir
+	make ubsan
+	make cleanBuildDir
+	make lsan
 
 # compiling files to objects (asm)
 $(buildDIR)/%_S.o: %.S
@@ -54,17 +50,29 @@ $(buildDIR)/%_C.o: %.c
 	$(CC) $(C_ARGS) $(INC) -c $< -o $@
 
 .PHONY: clean
-clean:
+clean: cleanBuildDir cleanOutput
+cleanBuildDir:
 	rm -f -r $(buildDIR)
-	rm -f $(Out)
+cleanOutput:
+	rm -f $(Out) $(ASAN_OUT) $(UBSAN_OUT) $(LSAN_OUT)
 
+asan: Out := $(ASAN_OUT)
+asan: OUT_ARGS := $(OUT_ARGS) -fsanitize=address
+asan: ASM_ARGS := $(ASM_ARGS) -fsanitize=address
+asan: C_ARGS := $(C_ARGS) -fsanitize=address
+asan: FORCE $(Out)
 
+ubsan: Out := $(UBSAN_OUT)
+ubsan: OUT_ARGS := $(OUT_ARGS) -fsanitize=undefined
+ubsan: ASM_ARGS := $(ASM_ARGS) -fsanitize=undefined
+ubsan: C_ARGS := $(C_ARGS) -fsanitize=undefined
+ubsan: FORCE $(Out)
 
-#build: FORCE	
-#	gcc -$(opt) -g -std=c17 -c *.S -o ./build/*.o
-#	gcc -$(opt) -g -std=c17 -c *.c -o ./build/*.o
-#	gcc -$(opt) -g -std=c17 -o asp *.o
-build: $(Out)
+lsan: Out := $(LSAN_OUT)
+lsan: OUT_ARGS := $(OUT_ARGS) -fsanitize=leak
+lsan: ASM_ARGS := $(ASM_ARGS) -fsanitize=leak
+lsan: C_ARGS := $(C_ARGS) -fsanitize=leak
+lsan: FORCE $(Out)
 
 run: FORCE
 	./$(Out) -o ../test-out.pgm --gamma $(gamma) $(inputfile)
@@ -77,8 +85,9 @@ run: FORCE
 # for HDR	
 	./$(Out) -o ../test-out-4.pgm --coeffs 0.2627,0.6780,0.0593 --gamma $(gamma) $(inputfile)
 
-benchmark_all: FORCE benchmark_0 benchmark_1 benchmark_2 benchmark_3 benchmark_4 benchmark_5 benchmark_6
 
+benchmark_all: FORCE benchmark_0 benchmark_1 benchmark_2 benchmark_3 benchmark_4 benchmark_5 benchmark_6
+benchmark_0: benchmarkversion = 0
 benchmark_0:
 	./$(Out) -B$(benchmarktimes) -V $(benchmarkversion) -o ../Benchmark-Images-Output/256-1.pgm --gamma $(gamma) ../Benchmark-Images/256/256-1.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
@@ -152,6 +161,7 @@ benchmark_0:
 	./$(Out) -B$(benchmarktimes) -V$(benchmarkversion) -o ../Benchmark-Images-Output/8294400-4.pgm --gamma $(gamma) ../Benchmark-Images/8294400/8294400-4.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
 
+benchmark_1: benchmarkversion = 1
 benchmark_1:
 	./$(Out) -B$(benchmarktimes) -V $(benchmarkversion) -o ../Benchmark-Images-Output/256-1.pgm --gamma $(gamma) ../Benchmark-Images/256/256-1.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
@@ -225,6 +235,7 @@ benchmark_1:
 	./$(Out) -B$(benchmarktimes) -V$(benchmarkversion) -o ../Benchmark-Images-Output/8294400-4.pgm --gamma $(gamma) ../Benchmark-Images/8294400/8294400-4.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
 
+benchmark_2: benchmarkversion = 2
 benchmark_2:
 	./$(Out) -B$(benchmarktimes) -V $(benchmarkversion) -o ../Benchmark-Images-Output/256-1.pgm --gamma $(gamma) ../Benchmark-Images/256/256-1.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
@@ -298,6 +309,7 @@ benchmark_2:
 	./$(Out) -B$(benchmarktimes) -V$(benchmarkversion) -o ../Benchmark-Images-Output/8294400-4.pgm --gamma $(gamma) ../Benchmark-Images/8294400/8294400-4.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
 
+benchmark_3: benchmarkversion = 3
 benchmark_3:
 	./$(Out) -B$(benchmarktimes) -V $(benchmarkversion) -o ../Benchmark-Images-Output/256-1.pgm --gamma $(gamma) ../Benchmark-Images/256/256-1.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
@@ -371,6 +383,7 @@ benchmark_3:
 	./$(Out) -B$(benchmarktimes) -V$(benchmarkversion) -o ../Benchmark-Images-Output/8294400-4.pgm --gamma $(gamma) ../Benchmark-Images/8294400/8294400-4.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
 
+benchmark_4: benchmarkversion = 4
 benchmark_4:
 	./$(Out) -B$(benchmarktimes) -V $(benchmarkversion) -o ../Benchmark-Images-Output/256-1.pgm --gamma $(gamma) ../Benchmark-Images/256/256-1.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
@@ -444,6 +457,7 @@ benchmark_4:
 	./$(Out) -B$(benchmarktimes) -V$(benchmarkversion) -o ../Benchmark-Images-Output/8294400-4.pgm --gamma $(gamma) ../Benchmark-Images/8294400/8294400-4.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
 
+benchmark_5: benchmarkversion = 5
 benchmark_5:
 	./$(Out) -B$(benchmarktimes) -V $(benchmarkversion) -o ../Benchmark-Images-Output/256-1.pgm --gamma $(gamma) ../Benchmark-Images/256/256-1.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
@@ -517,6 +531,7 @@ benchmark_5:
 	./$(Out) -B$(benchmarktimes) -V$(benchmarkversion) -o ../Benchmark-Images-Output/8294400-4.pgm --gamma $(gamma) ../Benchmark-Images/8294400/8294400-4.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
 
+benchmark_6: benchmarkversion = 6
 benchmark_6:
 	./$(Out) -B$(benchmarktimes) -V $(benchmarkversion) -o ../Benchmark-Images-Output/256-1.pgm --gamma $(gamma) ../Benchmark-Images/256/256-1.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt
@@ -590,26 +605,13 @@ benchmark_6:
 	./$(Out) -B$(benchmarktimes) -V$(benchmarkversion) -o ../Benchmark-Images-Output/8294400-4.pgm --gamma $(gamma) ../Benchmark-Images/8294400/8294400-4.ppm >> ../benchmark-V$(benchmarkversion).txt
 	echo "$(split)" >> ../benchmark-V$(benchmarkversion).txt	
 
-#frame: FORCE
-#	gcc -std=c17 -g -Wall -O0 -c asm.S -o asm.o
-#	gcc -std=c17 -g -Wall -O0 -c frame.c -o frame.o
-#	gcc -g -Wall -o frame asm.o frame.o
 
-#test: frame
-#	./frame test.ppm -o test_out.ppm
 
-#frame-arm-cross:
-#	x86_64-linux-gnu-gcc -std=c17 -g -Wall -O0 -c asm.S -o asm.o
-#	x86_64-linux-gnu-gcc -std=c17 -g -Wall -O0 -c frame.c -o frame.o
-#	x86_64-linux-gnu-gcc -g -Wall -o frame asm.o frame.o
 
-#only-frame:
-#	gcc -g -Wall -O0 -o frame frame.c
 
-#FORCE: ;
 
-#sebastian:
-#	gcc -O0 -g -std=c17 -o exponential_function exponential_function.c exponential_function_v2.c exponential_function_v3.c basic_shifts.S copy.S advanced_shifts.S basic_math.S advanced_math.S comparison.S float_utils.S converter.S exponential_function.S
 
-#sebastian_run: sebastian
-#	./exponential_function
+
+
+#
+FORCE:

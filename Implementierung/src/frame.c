@@ -589,7 +589,7 @@ int start(char *path) {
       benchmark_expo_function(impl_custom_2_V1, 255.0f);      
       break;
 
-    case 5: // C-Custom-Less Precision
+    case 5: // C-Custom-Less Capacity
       benchmark_expo_function(impl_custom_2_V2, 255.0f); 
       break;
 

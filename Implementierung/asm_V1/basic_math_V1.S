@@ -190,14 +190,14 @@ fourth_loop_start_V1:
     mov rsi, r13
     add rsi, 1
     mov rdx, r14
-    call asm_right_shift_fixed_point_float_copy
+    call asm_right_shift_fixed_point_float_copy_V1
 
     // rdi first
     // rsi second
 
     mov rdi, [rsp + 56]
     mov rsi, r14
-    call asm_fixed_point_float_plus
+    call asm_fixed_point_float_plus_V1
     
 fourth_loop_continue_V1:
     inc r13
@@ -228,14 +228,14 @@ fifth_loop_start_V1:
     mov rsi, r13
     add rsi, 33
     mov rdx, r14
-    call asm_right_shift_fixed_point_float_copy
+    call asm_right_shift_fixed_point_float_copy_V1
 
     // rdi first
     // rsi second
 
     mov rdi, [rsp + 56]
     mov rsi, r14
-    call asm_fixed_point_float_plus
+    call asm_fixed_point_float_plus_V1
     
 fifth_loop_continue_V1:
     inc r13
@@ -265,14 +265,14 @@ sixth_loop_start_V1:
     mov rsi, r13
     add rsi, 97
     mov rdx, r14
-    call asm_right_shift_fixed_point_float_copy
+    call asm_right_shift_fixed_point_float_copy_V1
 
     // rdi first
     // rsi second
 
     mov rdi, [rsp + 56]
     mov rsi, r14
-    call asm_fixed_point_float_plus
+    call asm_fixed_point_float_plus_V1
     
 sixth_loop_continue_V1:
     inc r13

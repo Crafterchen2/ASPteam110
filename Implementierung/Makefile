@@ -14,7 +14,7 @@ CC := gcc
 Out := asp.out 
 OUT_ARGS := -g
 LINKER_ARGS := -lm
-C_ARGS := -g -O2 -std=c17
+C_ARGS := -g -O2 -std=c17 -march=core2 -msse4 -msse4.1 -msse4.2
 INCLUDES := asm inc
 ASM_ARGS := -g -O2
 buildDIR := build

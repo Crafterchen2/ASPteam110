@@ -167,9 +167,9 @@ typedef void (*gamma_correct_signature)(const uint8_t*, size_t, size_t, float, f
 unsigned int implNum = 0;
 
 /**
- * The exponential function to use.
+ * The exponential function to use. If this is greater than 0, than no images are converted and only the power function gets benchmarked.
  * 0 = Main implementation (default if omitted)
- * n = Run implementation #n if available (-V n)
+ * n = Run implementation #n if available (--expo n)
  */
 unsigned int expoNum = 0;
 

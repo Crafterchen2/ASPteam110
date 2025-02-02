@@ -51,15 +51,19 @@ Danach wird der Float wieder zurück in eine IEEE-754-Gleitkommazahl umgewandelt
 
 ## Verschiedene Gammakorrektur Implementationen
 
-|         Version          | Mit Result caching | Benutztes POW | Sprache | Push / Pop reduktion |
-|:------------------------:|:------------------:|:-------------:|:-------:|:--------------------:|
-| Hauptimplementation (V0) |         JA         |     Haupt     |   ASM   |          JA          |
-|            V1            |        NEIN        |     Haupt     |   ASM   |          JA          |
-|            V2            |        NEIN        |     Haupt     |   ASM   |         NEIN         |
-|            V3            |         JA         |      e2       |   ASM   |          JA          |
-|            V4            |        NEIN        |      e2       |   ASM   |         NEIN         |
-|            V5            |        NEIN        |      e2       |   ASM   |         NEIN         |
-|            V6            |        NEIN        |      e2       |    C    |         NEIN         |
+Result Caching: Das Ergebniss der Exponentialfunktion wird gecached.
+POW Optimierung: Überspringen vom einzelnen Bit Check gegen Null, falls alle 64-Bits Null sind
+Push / Pop Reduktion: Optimierte Stack Benutzung in der Pixel Iteration Schleife
+
+|         Version          |   Result Caching   | POW Optimierung | Sprache | Push / Pop Reduktion |
+|:------------------------:|:------------------:|:---------------:|:-------:|:--------------------:|
+| Hauptimplementation (V0) |         JA         |       JA        |   ASM   |          JA          |
+|            V1            |        NEIN        |       JA        |   ASM   |          JA          |
+|            V2            |        NEIN        |       JA        |   ASM   |         NEIN         |
+|            V3            |         JA         |      NEIN       |   ASM   |          JA          |
+|            V4            |        NEIN        |      NEIN       |   ASM   |          JA          |
+|            V5            |        NEIN        |      NEIN       |   ASM   |         NEIN         |
+|            V6            |        NEIN        |      ----       |    C    |         NEIN         |
 
 ## Benchmarking
 
@@ -75,7 +79,6 @@ Die Benchmarks wurden mit folgenden Spezifikationen durchgeführt:
 |          CPU          |      AMD Ryzen 5 7530U      |
 |          RAM          |            16GB             |
 |          OS           | Fedora Linux 40 Workstation |
-|      Architektur      |           X86-64            |
 |  CPU Cores / Threads  |           6 / 12            |
 | Maximale CPU frequenz |           4.5GHz            |
 
@@ -89,11 +92,13 @@ Zudem wurde das Programm mit GCC 14.2.1 auf Fedora Linux 40 Workstation mit folg
 Die Implementierung in ASM ist nicht hinreichend schneller als das, was der C-Compiler bereits liefert, um den Aufwand zu rechtfertigen. Wenn man den Prozess beschleunigen will, sollte man lieber Richtung FPU oder Multithreading optimieren.
 
 ## Statements der Gruppenmitglieder
+Es lassen sich die Aufgabenbereiche grob wie folgt Einteilen. Darüber hinaus, wurde jedoch viel zusammengearbeitet (Projektbericht, Präsentation)
+
 ### Benjamin Decker
-> Ich habe mich bei dem Projekt hauptsächlich um das Rahmenprogramm (frame.c) gekümmert und dass das Projekt den Vorgaben entspricht.
+> C Rahmenprogram
 
 ### Sebastian
-> Dein Text
+> Exponentialfunktion
 
 ### Alexander
-> Dein Text
+> Umwandlung zu Graustufen

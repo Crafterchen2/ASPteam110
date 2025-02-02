@@ -14,7 +14,7 @@ Ein RGB-Bild soll in ein graustufen-Bild umgewandelt werden und anschließend Ga
 
 ## Lösungsansätze
 
-Um dies zu erreichen, muss über jedes Pixel iteriert werden, jedes Pixel einzeln von RGB zu Graustufen umgerechnet werden. Hierbei wird folgende Formel verwendet, wobei $R$, $G$ und $B$ die jeweiligen Farbkomponenten des Pixels
+Um dies zu erreichen, muss über jedes Pixel iteriert werden, wobei jedes Pixel einzeln von RGB zu Graustufen umgerechnet wird. Hierbei wird folgende Formel verwendet, wobei $R$, $G$ und $B$ die jeweiligen Farbkomponenten des Pixels
 sind. $a$, $b$, $c$ sind hierbei Koeffizienten, welche die Farben unterschiedlich gewichten, um Unterschiede verschiedener Kamerasensoren und des menschlichen Auges zu kompensieren.
 
 ```math
@@ -28,7 +28,7 @@ wobei der Wert von $\gamma$ kontrolliert, wie stark das Bild angepasst wird.
 Q_{(x,y)}' = \left(\frac{Q_{(x,y)}}{255}\right)^\gamma*255
 ```
 
-Um die Potenz in assembly durchführen zu können, muss sie auf die Grundrechenarten zurück geführt werden. Dies wird im Folgenden genauer beschrieben.
+Um die Potenz in assembly durchführen zu können, muss sie auf die Grundrechenarten zurückgeführt werden. Dies wird im Folgenden genauer beschrieben.
 
 ### Zusammenfassung des POW Algorithmus
 
@@ -77,7 +77,7 @@ a^2 => a * a
 a^0.5 => a^2 ist implementiert => "Binary search" für die Lösung
 ```
 
-## Verschiedene Komplett Implementationen
+## Verschiedene Gammakorrektur Implementationen
 
 |         Version          | Mit Result caching | Benutztes POW | Sprache | Push / Pop reduktion |
 |:------------------------:|:------------------:|:-------------:|:-------:|:--------------------:|

@@ -265,7 +265,7 @@ void print_help(const char advanced) {
   printf("-B[<number>]         | Enables benchmarking mode. <number> defines the amount of repetitions and can be omitted, defaulting to 1.\n");
   printf("--coeffs <a>,<b>,<c> | Overrides the default coefficients for the conversion. <a>, <b> and <c> are all floating point numbers.\n");
   printf("--gamma <float>      | Overrides the default gamma value for the conversion. <float> must be 0 or a positive number.\n");
-  printf("--expo <float>       | Chooses which exponential function should be used where <number> is 0 or a positive integer smaller than 7. Default is 0.\n");
+  printf("--expo <float>       | Chooses which exponential function should be benchmarked where <number> is 1 or a positive integer smaller than 7. Default is 0. Only used if not 0.\n");
 }
 
 /**
@@ -296,7 +296,7 @@ int prep_impl(char *str) {
   if (check_for_u_int(str)) return ERR_ARG_INVALID;
   
   impl_num = strtoul(str, 0L, 10);
-  if (impl_num < 0 || impl_num > 6) return ERR_ARG_INVALID;
+  if (impl_num < 0 || impl_num > 7) return ERR_ARG_INVALID;
   
   printf("Selecting implementation #%d\n", impl_num);
   return 0;
@@ -542,24 +542,27 @@ void do_benchmark(gamma_correct_signature gc, uint8_t *data, size_t width, size_
 void call_function(uint8_t *data, size_t width, size_t height, uint8_t *out) {
   switch (impl_num) {
     case 0 :
-      do_benchmark(gamma_correct_V1, data, width, height, out);
+      do_benchmark(gamma_correct, data, width, height, out);
     break;
     case 1 :
-      do_benchmark(gamma_correct_V2, data, width, height, out);
+      do_benchmark(gamma_correct_V1, data, width, height, out);
     break;
     case 2 :
-      do_benchmark(gamma_correct_V3, data, width, height, out);
+      do_benchmark(gamma_correct_V2, data, width, height, out);
     break;
     case 3 :
-      do_benchmark(gamma_correct_V4, data, width, height, out);
+      do_benchmark(gamma_correct_V3, data, width, height, out);
     break;
     case 4 :
-      do_benchmark(gamma_correct_V5, data, width, height, out);
+      do_benchmark(gamma_correct_V4, data, width, height, out);
     break;
     case 5 :
-      do_benchmark(gamma_correct_V6, data, width, height, out);
+      do_benchmark(gamma_correct_V5, data, width, height, out);
     break;
     case 6 :
+      do_benchmark(gamma_correct_V6, data, width, height, out);
+    break;
+    case 7 :
       do_benchmark(gamma_correct_V7, data, width, height, out);
     break;
     default:
@@ -761,7 +764,7 @@ int main(const int argc, char *argv[]) {
 
     case 'e':
       if ((err = prep_expo(optarg))) {
-        fprintf(stderr, "Unknown exponential function. Please enter a number between 0 and 6. (was: %s)\n", optarg);
+        fprintf(stderr, "Unknown exponential function. Please enter a number between 1 and 6. (was: %s)\n", optarg);
         exit(err);
       }
       break;

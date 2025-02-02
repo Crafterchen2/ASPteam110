@@ -17,7 +17,7 @@
  * Some notable differences are the function signatures, because malloc does not exist in ASM.
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
- * @see impl_custom_2() in exponential_function.c.
+ * @see impl_custom_2() in exponential_function.c for further documentation.
  * */
 extern float asm_impl_custom_2_V1(float base, float exponent);
 
@@ -28,7 +28,7 @@ extern float asm_impl_custom_2_V1(float base, float exponent);
  * @param exponent The exponent (b) of the whole operation (a^b).
  * @see asm_fixed_point_float_mul_V1() in asm_V1/basic_math_V1.S.
  * @see impl_custom_2() in exponential_function.c.
- * @see asm_impl_custom_2() in 
+ * @see asm_impl_custom_2() in asm_exponential_function.S.
  * */
 extern float asm_impl_custom_2(float base, float exponent);
 
@@ -45,13 +45,13 @@ extern float impl_custom_2(float base, float exponent);
  * This change reduced the performance, even though the goal was performance improvement.
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
- * @see asm_impl_custom_2() in asm_exponential_function.S
+ * @see asm_impl_custom_2() in asm_exponential_function.S.
  * */
 extern float impl_custom_2_V1(float base, float exponent);
 
 /**
  * Cuts the high 128 bits of the internal fixed point representation, as they are not needed here.
- * This reduces to amount of instructions.
+ * This reduces the amount of instructions.
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
  * */

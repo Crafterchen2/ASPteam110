@@ -6,11 +6,6 @@ Im Bereich des Image Processings werden diverse Algorithmen auf Bilder angewende
 Damit das Resultat möglichst realitätsnah ist, müssen die einzelnen Farbkomponenten unterschiedlich gewichtet werden und das Bild danach gamma korrigiert werden. Um möglichst performant zu sein, soll dieser Prozess in Assembly durchgeführt
 werden.
 
-```
-Ein RGB-Bild soll in ein graustufen-Bild umgewandelt werden und anschließend Gamma korrigiert werden.
-- Gewichtung der verschiedenen Farben
-- Gewichtung der helligkeit
-```
 
 ## Lösungsansätze
 
@@ -31,11 +26,6 @@ Q_{(x,y)}' = \left(\frac{Q_{(x,y)}}{255}\right)^\gamma*255
 Um die Potenz in assembly durchführen zu können, muss sie auf die Grundrechenarten zurückgeführt werden. Dies wird im Folgenden genauer beschrieben.
 
 ### Zusammenfassung des POW Algorithmus
-
-#### HOW TO UMWANDLUNG
-
-Im IEEE-754 Standard wird ein Float durch einen Bruchteil zwischen 1 und 2 und einen optionalen Bitshift dieses Bruchteil dargestellt. Zuerst wird der Bruchteil in die Entprechenden Bits in der Festkommazahl kopiert und dannach die Bitshift
-auf diesen Bits ausgeführt.
 
 Zu Beginn wird die IEEE-754-Gleitkommazahl in eine 320-Bit-Festkommazahl umgewandelt. **WIE?????** Bei dieser Festkommazahl wird zwischen zwei Bits ein Komma festgelegt. Im folgenden Beispiel wird bei einer 5-Bit-Festkommazahl das Komma in
 der Mitte ( zwischen dem 2. und 1. Bit ) festgelegt.
@@ -68,19 +58,6 @@ vereinfacht: $a^0 = 1$ und $a^{2^n} = (a*a)^n = (a*a)_1 * (a*a)_2 * ... * (a*a)_
 
 Danach wird der Float wieder zurück in eine IEEE-754-Gleitkommazahl umgewandelt.
 
-```
-Umwandlung der Floats von IEEE 754 in Fixed Point Format (320 bit)
-Nutzung der Darstellung von Zahlen in Fixed Point Format
-6.75 wird dargestellt als (2^2) + (2^1) + (2^-1) + (2^-2)
-wenn a,b Floats in Fixed Point Format und a_n ,dass n-the bit in a ist, dass für a^n steht:
-a^b = a^((b_2 * (2^2)) + (b_1 * (2^1)) + (b_0 * (2^0)) + (b_-1 * (2^-1)) + (b_-2 * (2^-2))) = 
-(a^(b_2 * (2^2))) * (a^(b_1 * (2^1))) * (a^(b_0 * (2^0))) * (a^(b_-1 * (2^-1))) * (a^(b_-2 * (2^-2)))
-dadurch nur a^2, a^0, a^0.5 und float * float nötig zum Berechnen
-
-float * float => easy 
-a^2 => a * a
-a^0.5 => a^2 ist implementiert => "Binary search" für die Lösung
-```
 
 ## Verschiedene Gammakorrektur Implementationen
 
@@ -90,7 +67,7 @@ a^0.5 => a^2 ist implementiert => "Binary search" für die Lösung
 |            V1            |        NEIN        |     Haupt     |   ASM   |          JA          |
 |            V2            |        NEIN        |     Haupt     |   ASM   |         NEIN         |
 |            V3            |         JA         |      e2       |   ASM   |          JA          |
-|            V4            |        NEIN        |      e2       |   ASM   |         NEIN         |
+|            V4            |        NEIN        |      e2       |   ASM   |          JA          |
 |            V5            |        NEIN        |      e2       |   ASM   |         NEIN         |
 |            V6            |        NEIN        |      e2       |    C    |         NEIN         |
 
@@ -119,18 +96,12 @@ Die Benchmarks wurden mit folgenden Spezifikationen durchgeführt:
 |          CPU          |      AMD Ryzen 5 7530U      |
 |          RAM          |            16GB             |
 |          OS           | Fedora Linux 40 Workstation |
-|      Architektur      |           X86-64            |
 |  CPU Cores / Threads  |           6 / 12            |
 | Maximale CPU frequenz |           4.5GHz            |
 
 Zudem wurde das Programm mit GCC 14.2.1 auf Fedora Linux 40 Workstation mit folgenden Argumenten kompiliert:
 `-O2 -std=c17 -march=core2 -msse4 -msse4.1 -msse4.2 -lm`
 
-```
-- Verschiedene Auflösungen
-- 4 verschiedene Bilder pro Auflösung
-- Hier PC Specs einfügen
-```
 
 ## Statements der Gruppenmitglieder
 ### Benjamin Decker

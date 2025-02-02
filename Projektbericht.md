@@ -9,17 +9,6 @@ Ein RGB-Bild soll in ein graustufen-Bild umgewandelt werden und anschliesend Gam
 
 iteration über jeden Pixel. Erst graustufen umwandlung und dann gammakorektur
 
-| Version                  | Mit Result caching | Verbessertes POW | Sprache      | Push / Pop reduktion |
-|--------------------------|--------------------|------------------|--------------|----------------------|
-| Hauptimplementation (V0) | JA                 | JA               | Nur Assembly | JA                   |
-| V1                       | NEIN               | JA               | Nur Assembly | JA                   |
-| V2                       | NEIN               | JA               | Nur Assembly | NEIN                 |
-| V3                       | JA                 | NEIN             | Nur Assembly | JA                   |
-| V4                       | NEIN               | NEIN             | Nur Assembly | NEIN                 |
-| V5                       | NEIN               | NEIN             | Nur Assembly | NEIN                 |
-| V6                       | NEIN               | NEIN             | Nur C        | NEIN                 |
-
-
 ### Zusammenfassung des POW Algorithmus
 Umwandlung der Floats von IEEE 754 in Fixed Point Format (320 bit)
 Nutzung der Darstellung von Zahlen in Fixed Point Format
@@ -35,14 +24,28 @@ float * float => easy
 a^2 => a * a
 a^0.5 => a^2 ist implementiert => "Binary search" für die Lösung
 
-## Verschiedene Implementationen
-- Hauptimplementation: Caching der Werte der Exponentialfunktion, Optimierung der Multiplikation in der Exponentialfunktion
-- V1: Reduced Pushes and Pops in Pixel Loop, Optimierung der Multiplikation in der Exponentialfunktion
-- V2: Optimierung der Multiplikation in der Exponentialfunktion
-- V3: Caching der Werte der Exponentialfunktion
-- V4: Reduced Pushes and Pops in Pixel Loop
-- V5: None
-- V6: Naive C
+## Verschiedene Komplett Implementationen
+
+| Version                  | Mit Result caching | Benutzes POW     | Sprache      | Push / Pop reduktion |
+|--------------------------|--------------------|------------------|--------------|----------------------|
+| Hauptimplementation (V0) | JA                 | Haupt            | Nur Assembly | JA                   |
+| V1                       | NEIN               | Haupt            | Nur Assembly | JA                   |
+| V2                       | NEIN               | Haupt            | Nur Assembly | NEIN                 |
+| V3                       | JA                 | e2               | Nur Assembly | JA                   |
+| V4                       | NEIN               | e2               | Nur Assembly | NEIN                 |
+| V5                       | NEIN               | e2               | Nur Assembly | NEIN                 |
+| V6                       | NEIN               | e2               | Nur C        | NEIN                 |
+
+## Verschiedene POW Implementationen (ohne Bildbearbeitung)
+
+| Version                  | Sprache | Features                          | 
+|--------------------------|---------|-----------------------------------|
+| Hauptimplementation (e1) | ASM     | Verbesserte Multiplikation von e2 |
+| e2                       | ASM     | Erste ASM Implementation          |
+| e3                       | C       | Erste C Implementation            |
+| e4                       | C       | e3 ohne malloc                    |
+| e5                       | C       | e3 mit obergrene 0xFFFFFFFF       |
+| e6                       | C       | <math.h> powf (Vergleich)         |
 
 ## Benchmarking
 - Verschiedene Auflösungen

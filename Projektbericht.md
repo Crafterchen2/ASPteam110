@@ -99,8 +99,6 @@ Durchschnitliche Laufzeit pro Pixel in ns
 |            V6            |      1820      |     1276       |      936       |      873       |      836       |      846       |      831       |      830       |
 |            V7            |      60,2      |      39,4      |      33,5      |      31,1      |      22,2      |      15,9      |      14,4      |      13,9      |
 
-# INESERT BENCHMARK RESULTS
-
 ## Zusammenfassung
 
 Die Implementierung in ASM ist nicht hinreichend schneller als das, was der C-Compiler bereits liefert, um den Aufwand zu rechtfertigen. Wenn man den Prozess beschleunigen will, sollte man lieber Richtung FPU oder Multithreading optimieren.

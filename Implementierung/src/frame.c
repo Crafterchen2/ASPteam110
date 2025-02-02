@@ -13,46 +13,45 @@
 #include <time.h>
 
 /**
- * First Naive Implementation of the Algorithm in ASM.
- * Most of this Implementation is a 1 to 1 translation of the impl_custom_2() Implementation.
- * The most notable Diffrence are the Functionsignatures, because malloc does not exist in ASM.
- * More Infos about functions and there functionality can be found in their counterpart
- * in the impl_custom_2() Implementation (exponential_function.c).
+ * Initial naive implementation of the exponent calculation algorithm in ASM. This is mostly a port of the impl_custom_2() implementation.
+ * Some notable differences are the function signatures, because malloc does not exist in ASM.
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
- * */
-extern float asm_impl_custom_2(float base, float exponent);
-
-/**
- * Has a Improvment to the Multiplication Function (asm_fixed_point_float_mul_V1() in asm_V1/basic_math_V1.S).
- * It checks before a loop if all the bits, that are gonna be checked are zero.
- * If so it skips the loop and saves a lot of unneeded checks.
- * Nothing else was changed from asm_impl_custom_2().
- * @param base The base (a) of the whole operation (a^b).
- * @param exponent The exponent (b) of the whole operation (a^b).
+ * @see impl_custom_2() in exponential_function.c.
  * */
 extern float asm_impl_custom_2_V1(float base, float exponent);
 
 /**
- * First Naive Implementation of the Algorithm in C.
- * The Sign of the Exponent is ignored, it's always intepreted as positive.
- * A negative Exponent is treated like a positive Exponent.
+ * Improves the multiplication function used by asm_impl_custom_2() by comparing all relevant bits against 0.
+ * If all compared bits are 0, it skips the loop and saves a lot of unneeded steps.
+ * @param base The base (a) of the whole operation (a^b).
+ * @param exponent The exponent (b) of the whole operation (a^b).
+ * @see asm_fixed_point_float_mul_V1() in asm_V1/basic_math_V1.S.
+ * @see impl_custom_2() in exponential_function.c.
+ * @see asm_impl_custom_2() in 
+ * */
+extern float asm_impl_custom_2(float base, float exponent);
+
+/**
+ * Initial naive implementation of the exponent calculation algorithm in C.
+ * The exponent's sign is ignored and always intepreted as positive.
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
  * */
 extern float impl_custom_2(float base, float exponent);
 
 /**
- * Uses the same changed Functionsignatures of asm_impl_custom_2() to reduce malloc usage, as a Idea to speed up the function.
- * But it is a lot slower than the First Implementation.
+ * Reduced malloc usage by adopting the signature of asm_impl_custom_2().
+ * This change reduced the performance, even though the goal was performance improvement.
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
+ * @see asm_impl_custom_2() in asm_exponential_function.S
  * */
 extern float impl_custom_2_V1(float base, float exponent);
 
 /**
- * Cuts the high 128 Bits of the internal Fixed Point Representation, as there are not needed in this program.
- * This saves instruction, that were used on this always zero bits
+ * Cuts the high 128 bits of the internal fixed point representation, as they are not needed here.
+ * This reduces to amount of instructions.
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
  * */

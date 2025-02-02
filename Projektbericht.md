@@ -45,7 +45,7 @@ a^b = a^{(b_2 * 2^2)} * a^{(b_1 * 2^1)} * a^{(b_0 * 2^0)} * a^{(b_{-1} * 2^{-1})
 ```
 
 Somit wurde die Potenz $a^b$ in eine Reihe von Potenzen $a^{b_n*2^n}$ aufgeteilt, welche miteinander multipliziert werden. Je nachdem, ob $b_n$ gleich 1 oder gleich 0 ist, erhalten wir somit $a^{2^n}$ oder $a^0$. Dies wird jetzt weiter
-vereinfacht: $a^0 = 1$ und $a^{2^n} = (a*a)^n = (a*a)_1 * (a*a)_2 * ... * (a*a)_n$. Dadurch lässt sich eine Potenz aus zwei Festkommazahlen nur mithilfe von Grundrechenarten, welche von der CPU-Architektur unterstützt werden, berechnen.
+vereinfacht: $a^0 = 1$ und $a^{2^n} = a^{2_1 \space*\space 2_2 \space*\space ... \space* \space2_n} = ((a^{2_1})^{...})^{2_n} = ((a*a)^{...})^{2_n}. \space a*a$ ist mit den Grundrechenarten berechenbar. Sei dieses Ergebnis $a_1$. Dadurch ergibt sich $((a_1^{2_2})^{...})^{2_n} = a_n.$ Dadurch lässt sich eine Potenz aus zwei Festkommazahlen nur mithilfe von Grundrechenarten, welche von der CPU-Architektur unterstützt werden, berechnen.
 
 Danach wird der Float wieder zurück in eine IEEE-754-Gleitkommazahl umgewandelt.
 
@@ -54,6 +54,7 @@ Danach wird der Float wieder zurück in eine IEEE-754-Gleitkommazahl umgewandelt
 Result Caching: Das Ergebniss der Exponentialfunktion wird gecached.
 POW Optimierung: Überspringen vom einzelnen Bit Check gegen Null, falls alle 64-Bits Null sind
 Push / Pop Reduktion: Optimierte Stack Benutzung in der Pixel Iteration Schleife
+SIMD: Für die Graustufenberechnung werden SIMD Instructions verwendet
 
 |         Version          |   Result Caching   | POW Optimierung | Sprache | Push / Pop Reduktion | SIMD |
 |:------------------------:|:------------------:|:---------------:|:-------:|:--------------------:|:----:|
@@ -85,6 +86,18 @@ Die Benchmarks wurden mit folgenden Spezifikationen durchgeführt:
 
 Zudem wurde das Programm mit GCC 14.2.1 auf Fedora Linux 40 Workstation mit folgenden Argumenten kompiliert:
 `-O2 -std=c17 -march=core2 -msse4 -msse4.1 -msse4.2 -lm`
+
+Durchschnitliche Laufzeit pro Pixel in ns
+|         Version          |    256 Pixel   |    1024 Pixel  |    4096 Pixel  |   16384 Pixel  |   65536 Pixel  |  262144 Pixel  | 2073600 Pixel  | 8294400 Pixel  |
+|:------------------------:|:--------------:|:--------------:|:--------------:|:--------------:|:--------------:|:--------------:|:--------------:|:--------------:|
+| Hauptimplementation (V0) |       176      |      241       |      62,9      |      22,8      |      8,3       |      4,6       |      2,5       |      2,3       |
+|            V1            |       173      |      241       |      62,0      |      22,8      |      8,0       |      4,4       |      2,5       |      2,3       |
+|            V2            |      1212      |      957       |      644       |      568       |      531       |      541       |      523       |      518       |
+|            V3            |      1208      |      940       |      637       |      570       |      534       |      544       |      526       |      521       |
+|            V4            |      178       |      237       |      621,      |      22,9      |      8,0       |      4,3       |      2,5       |      2,3       |
+|            V5            |      1874      |     1305       |      937       |      868       |      834       |      844       |      829       |      827       |
+|            V6            |      1820      |     1276       |      936       |      873       |      836       |      846       |      831       |      830       |
+|            V7            |      60,2      |      39,4      |      33,5      |      31,1      |      22,2      |      15,9      |      14,4      |      13,9      |
 
 # INESERT BENCHMARK RESULTS
 

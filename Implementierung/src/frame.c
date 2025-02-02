@@ -462,8 +462,8 @@ uint8_t *read_raster(size_t n) {
  * @return The ascii string representation of n.
  * */
 char *to_ascii_number(size_t n, size_t *l) {
-  char *rv = calloc(20, sizeof(unsigned char));
-  rv += 19;
+  char *rv = calloc(20, sizeof(unsigned char)); //The largest possile deciaml number has only 20 characters.
+  rv += 19; // We are writing to memory in reverse, decrementing the pointer.
   *rv = '0';
   rv++;
   do {
@@ -486,12 +486,12 @@ void write_to_file(size_t width, size_t height, uint8_t *raster) {
   size_t l = 0;
   char *str = to_ascii_number(width, &l);
   fwrite(str, sizeof(unsigned char), l, output);
-  free(str - (20 - l));
+  free(str - (20 - l)); // Reset pointer offset
   l = 0;
   fwrite(" ", sizeof(unsigned char), 1, output);
   str = to_ascii_number(height, &l);
   fwrite(str, sizeof(unsigned char), l, output);
-  free(str - (20 - l));
+  free(str - (20 - l)); // Reset pointer offset
   fwrite("\n255\n", sizeof(unsigned char), 5, output);
   uint64_t pixels = width * height;
   fwrite(raster, pixels, 1, output);

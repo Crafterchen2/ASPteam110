@@ -64,7 +64,10 @@ asm_fixed_point_float_mul_V1:
     mov r13, 0 // Counter
     mov r12, [rbx + 16]
     shr r12, 32
+
+    // Check if all bits are zero
     cmp r12, 0
+    // If yes, skip loop
     je .Lfirst_loop_end_V1
 .Lfirst_loop_start_V1:    
     cmp r13, 32

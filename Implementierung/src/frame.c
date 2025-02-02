@@ -13,35 +13,46 @@
 #include <time.h>
 
 /**
- * TODO: @Sebastian, pls explain
+ * First Naive Implementation of the Algorithm in ASM.
+ * Most of this Implementation is a 1 to 1 translation of the impl_custom_2() Implementation.
+ * The most notable Diffrence are the Functionsignatures, because malloc does not exist in ASM.
+ * More Infos about functions and there functionality can be found in their counterpart
+ * in the impl_custom_2() Implementation (exponential_function.c).
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
  * */
 extern float asm_impl_custom_2(float base, float exponent);
 
 /**
- * TODO: @Sebastian, pls explain
+ * Has a Improvment to the Multiplication Function (asm_fixed_point_float_mul_V1() in asm_V1/basic_math_V1.S).
+ * It checks before a loop if all the bits, that are gonna be checked are zero.
+ * If so it skips the loop and saves a lot of unneeded checks.
+ * Nothing else was changed from asm_impl_custom_2().
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
  * */
 extern float asm_impl_custom_2_V1(float base, float exponent);
 
 /**
- * TODO: @Sebastian, pls explain
+ * First Naive Implementation of the Algorithm in C.
+ * The Sign of the Exponent is ignored, it's always intepreted as positive.
+ * A negative Exponent is treated like a positive Exponent.
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
  * */
 extern float impl_custom_2(float base, float exponent);
 
 /**
- * TODO: @Sebastian, pls explain
+ * Uses the same changed Functionsignatures of asm_impl_custom_2() to reduce malloc usage, as a Idea to speed up the function.
+ * But it is a lot slower than the First Implementation.
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
  * */
 extern float impl_custom_2_V1(float base, float exponent);
 
 /**
- * TODO: @Sebastian, pls explain
+ * Cuts the high 128 Bits of the internal Fixed Point Representation, as there are not needed in this program.
+ * This saves instruction, that were used on this always zero bits
  * @param base The base (a) of the whole operation (a^b).
  * @param exponent The exponent (b) of the whole operation (a^b).
  * */

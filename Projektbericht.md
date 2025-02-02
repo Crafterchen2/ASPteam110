@@ -29,21 +29,21 @@ Um die Potenz in assembly durchführen zu können, muss sie auf die Grundrechena
 
 ### Zusammenfassung des POW Algorithmus
 
-Zu Beginn wird die IEEE-754-Gleitkommazahl in eine 320-Bit-Festkommazahl umgewandelt. **WIE?????** Bei dieser Festkommazahl wird zwischen zwei Bits ein Komma festgelegt. Im folgenden Beispiel wird bei einer 4-Bit-Festkommazahl das Komma in der Mitte ( zwischen dem 2. und 1. Bit ) festgelegt.
+Zu Beginn wird die IEEE-754-Gleitkommazahl in eine 320-Bit-Festkommazahl umgewandelt. **WIE?????** Bei dieser Festkommazahl wird zwischen zwei Bits ein Komma festgelegt. Im folgenden Beispiel wird bei einer 5-Bit-Festkommazahl das Komma in der Mitte ( zwischen dem 2. und 1. Bit ) festgelegt.
 
-|Bit Nr.|   3   |   2   |  ,  |    1     |     0    |
-| :---: | :---: | :---: | :-: | :------: | :------: |
-| Wert  | $2^2$ | $2^1$ |  ,  | $2^{-1}$ | $2^{-2}$ |
+|Bit Nr.|   4   |   3   |   2   |  ,  |    1     |     0    |
+| :---: | :---: | :---: |  :-:  | :-: | :------: | :------: |
+| Wert  | $2^2$ | $2^1$ | $2^0$ |  ,  | $2^{-1}$ | $2^{-2}$ |
 
 Das Komma wurde hier nur für Visualisierungszwecke eingezeichnet. In der tatsächlichen Binärrepräsentation ist es natürlich nicht vorhanden. Dies wird im Folgenden noch mit zwei Beispielen verdeutlicht:
 
 
 ```math
-6.75 = 1*(2^2) + 1*(2^1) + 1*(2^{-1}) + 1*(2^{-2})\\
-=> 1111   \\ 
+6.75 = 1*(2^2) + 1*(2^1) + 0*(2^0) + 1*(2^{-1}) + 1*(2^{-2})\\
+=> 11011   \\ 
 \space \\
-4.25 = 1*(2^2) + 0*(2^1) + 0*(2^{-1}) + 1*(2^{-2}) \\
-=> 1001
+4.25 = 1*(2^2) + 0*(2^1) + 0*(2^0) + 0*(2^{-1}) + 1*(2^{-2}) \\
+=> 10001
 ```
 
 $a$ und $b$ sind zwei 4-Bit-Festkommazahlen, wie oben beschrieben. $b_n$ ist das Bit von b, mit dem Wert $2^n$ (z.B. $b_{-1}$ steht für das Bit an Position 1 mit dem Wert $2^{-1}$). Eine Potenz zweier Festkommazahlen lässt sich nun wie folgt darstellen:
@@ -55,6 +55,8 @@ a^b = a^{(b_2 * 2^2)} * a^{(b_1 * 2^1)} * a^{(b_0 * 2^0)} * a^{(b_{-1} * 2^{-1})
 ```
 
 Somit wurde die Potenz $a^b$ in eine Reihe von Potenzen $a^{b_n*2^n}$ aufgeteilt, welche miteinander multipliziert werden. Je nachdem, ob $b_n$ gleich 1 oder gleich 0 ist, erhalten wir somit $a^{2^n}$ oder $a^0$. Dies wird jetzt weiter vereinfacht: $a^0 = 1$ und $a^{2^n} = (a*a)^n = (a*a)_1 * (a*a)_2 * ... * (a*a)_n$. Dadurch lässt sich eine Potenz aus zwei Festkommazahlen nur mithilfe von Grundrechenarten, welche von der CPU-Architektur unterstützt werden, berechnen.
+
+Danach wird der Float wieder zurück in eine IEEE-754-Gleitkommazahl umgewandelt.
 
 
 
@@ -104,11 +106,11 @@ Zudem wurden pro getesteter Auflösung vier verschiedene Bilder konvertiert und 
 Die Benchmarks wurden mit folgenden Spezifikationen durchgeführt:
 | | |
 | :- | :- |
-| CPU |     | 
-| RAM |     | 
-| OS ||
+| CPU |      AMD Ryzen 5 7530U      | 
+| RAM |             16GB            | 
+| OS  | Fedora Linux 40 Workstation |
 
-Zudem wurde das Programm mit GCC 11.4.0 auf Ubuntu 22.04 mit folgenden Argumenten kompiliert:
+Zudem wurde das Programm mit GCC 14.2.1 auf Fedora Linux 40 Workstation mit folgenden Argumenten kompiliert:
 `-O2 -std=c17 -march=core2 -msse4 -msse4.1 -msse4.2 -lm`
 
 

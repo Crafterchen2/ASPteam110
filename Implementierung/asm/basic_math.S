@@ -71,7 +71,7 @@ asm_fixed_point_float_mul:
     // Check if all bits are zero
     cmp r12, 0
     // If yes, skip loop
-    je .Lfirst_loop_end_V1
+    je .Lfirst_loop_end
 .Lfirst_loop_start:    
     cmp r13, 32
     je .Lfirst_loop_end
@@ -108,7 +108,7 @@ asm_fixed_point_float_mul:
     // Check if all bits are zero
     cmp r12, 0
     // If yes, skip loop
-    je .Lsecond_loop_end_V1
+    je .Lsecond_loop_end
 .Lsecond_loop_start:    
     cmp r13, 64
     je .Lsecond_loop_end
@@ -146,7 +146,7 @@ asm_fixed_point_float_mul:
     // Check if all bits are zero
     cmp r12, 0
     // If yes, skip loop
-    je .Lthird_loop_end_V1
+    je .Lthird_loop_end
 .Lthird_loop_start:    
     cmp r13, 64
     je .Lthird_loop_end
@@ -185,7 +185,7 @@ asm_fixed_point_float_mul:
     // Check if all bits are zero
     cmp r12, 0
     // If yes, skip loop
-    je .Lfourth_loop_end_V1
+    je .Lfourth_loop_end
 .Lfourth_loop_start:    
     cmp r13, 64
     je .Lfourth_loop_end
@@ -225,7 +225,7 @@ asm_fixed_point_float_mul:
     // Check if all bits are zero
     cmp r12, 0
     // If yes, skip loop
-    je .Lfifth_loop_end_V1
+    je .Lfifth_loop_end
 .Lfifth_loop_start:    
     cmp r13, 64
     je .Lfifth_loop_end
@@ -264,7 +264,7 @@ asm_fixed_point_float_mul:
     // Check if all bits are zero
     cmp r12, 0
     // If yes, skip loop
-    je .Lsixth_loop_end_V1
+    je .Lsixth_loop_end
 .Lsixth_loop_start:    
     cmp r13, 64
     je .Lsixth_loop_end

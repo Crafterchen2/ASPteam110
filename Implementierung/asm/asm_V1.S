@@ -191,9 +191,9 @@ gamma_correct_V1:
 
     # do the loop
     sub rax, 1 
-    jnc .L1 # if rax was 0 we need to decrement rdx
+    jnc .L1_V1 # if rax was 0 we need to decrement rdx
     sub rdx, 1
-    jnc .L1 # if rdx was 0 we are done
+    jnc .L1_V1 # if rdx was 0 we are done
 
     mov rax, 0
     jmp .Lend_V1

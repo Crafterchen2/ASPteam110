@@ -1,0 +1,8 @@
+#0: Result Caching  + better pow function + SIMD
+#1: Result Caching  + better pow function
+#2: Less Push/Pops  + better pow function
+#3: Naive           + better pow function
+#4: Result Caching  + slower pow function
+#5: Less Push/Pops  + slower pow function
+#6: Naive           + slower pow function
+#7: Basic raw C

@@ -92,11 +92,13 @@ Zudem wurde das Programm mit GCC 14.2.1 auf Fedora Linux 40 Workstation mit folg
 Die Implementierung in ASM ist nicht hinreichend schneller als das, was der C-Compiler bereits liefert, um den Aufwand zu rechtfertigen. Wenn man den Prozess beschleunigen will, sollte man lieber Richtung FPU oder Multithreading optimieren.
 
 ## Statements der Gruppenmitglieder
+Es lassen sich die Aufgabenbereiche grob wie folgt Einteilen. Darüber hinaus, wurde jedoch viel zusammengearbeitet (Projektbericht, Präsentation)
+
 ### Benjamin Decker
-> Ich habe mich bei dem Projekt hauptsächlich um das Rahmenprogramm (frame.c) gekümmert und dass das Projekt den Vorgaben entspricht.
+> C Rahmenprogram
 
 ### Sebastian
-> Dein Text
+> Exponentialfunktion
 
 ### Alexander
-> Dein Text
+> Umwandlung zu Graustufen

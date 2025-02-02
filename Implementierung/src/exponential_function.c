@@ -419,7 +419,7 @@ fixed_point_float_representation* convert_to_fixed_point(float f)
 
     // In the IEEE 754 standard the 2^0 bit is always set in the standard and so not encoded in the bits
     fixed_point_float->middle_bits = ((uint64_t) 1) << 32;
-    // Shift the fraction 9 bits so that it aligns with the point in the Fixed Point Float
+    // Shift the fraction 9 bits, so that it aligns with the bits in the Fixed Point Float
     fixed_point_float->middle_bits += (((uint64_t)fraction_original) << 9);
     
     // Shift the Fixed Point Float as many times either left or right as the exponent tells

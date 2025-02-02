@@ -11,7 +11,7 @@
  * @param gamma factor for gamma correction
  * @param result the output buffer storing the pixel data in greyscale (size of input / 3)
  * */
-void gamma_correct_V6(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result) {
+void gamma_correct_V7(const uint8_t* img, size_t width, size_t height, float a, float b, float c, float gamma, uint8_t* result) {
     if(img == NULL) return;
     if(result == NULL) return;
     

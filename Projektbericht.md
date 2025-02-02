@@ -55,15 +55,16 @@ Result Caching: Das Ergebniss der Exponentialfunktion wird gecached.
 POW Optimierung: Überspringen vom einzelnen Bit Check gegen Null, falls alle 64-Bits Null sind
 Push / Pop Reduktion: Optimierte Stack Benutzung in der Pixel Iteration Schleife
 
-|         Version          |   Result Caching   | POW Optimierung | Sprache | Push / Pop Reduktion |
-|:------------------------:|:------------------:|:---------------:|:-------:|:--------------------:|
-| Hauptimplementation (V0) |         JA         |       JA        |   ASM   |          JA          |
-|            V1            |        NEIN        |       JA        |   ASM   |          JA          |
-|            V2            |        NEIN        |       JA        |   ASM   |         NEIN         |
-|            V3            |         JA         |      NEIN       |   ASM   |          JA          |
-|            V4            |        NEIN        |      NEIN       |   ASM   |          JA          |
-|            V5            |        NEIN        |      NEIN       |   ASM   |         NEIN         |
-|            V6            |        NEIN        |      ----       |    C    |         NEIN         |
+|         Version          |   Result Caching   | POW Optimierung | Sprache | Push / Pop Reduktion | SIMD |
+|:------------------------:|:------------------:|:---------------:|:-------:|:--------------------:|:----:|
+| Hauptimplementation (V0) |         JA         |       JA        |   ASM   |          JA          |  JA  |
+|            V1            |         JA         |       JA        |   ASM   |          JA          | NEIN |
+|            V2            |        NEIN        |       JA        |   ASM   |          JA          | NEIN |
+|            V3            |        NEIN        |       JA        |   ASM   |         NEIN         | NEIN |
+|            V4            |         JA         |      NEIN       |   ASM   |          JA          | NEIN |
+|            V5            |        NEIN        |      NEIN       |   ASM   |          JA          | NEIN |
+|            V6            |        NEIN        |      NEIN       |   ASM   |         NEIN         | NEIN |
+|            V7            |        NEIN        |      ----       |    C    |         NEIN         | NEIN |
 
 ## Benchmarking
 

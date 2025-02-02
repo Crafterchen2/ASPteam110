@@ -61,11 +61,29 @@ gamma_correct_V1:
     mov r12, rax
     mov r13, rcx
 
+    sub rsp, 512
+    mov rax, 0
+.Lzero_out_V1:
+    cmp rax, 32
+    je .Lzero_out_finished_V1
+    mov QWORD PTR [rsp + rax * 8], 0
+    inc rax
+    jmp .Lzero_out_V1
+.Lzero_out_finished_V1:
+    # do actual correction
 .L2_V1:
-
     movzx r9D, BYTE PTR [r13]
     cvtsi2ss xmm0, r9D
+    mov al, BYTE PTR [rsp + r9]
+    cmp al, 0
+    je .Lvalue_not_there_V1
 
+    mov bl, BYTE PTR [rsp + r9 + 256]
+    mov BYTE PTR [r13], bl
+
+    jmp .L2end_V1
+
+.Lvalue_not_there_V1:
     # call pow
     mov rax, 255
     cvtsi2ss xmm5, rax
@@ -77,6 +95,8 @@ gamma_correct_V1:
     mulss xmm0, xmm4
     cvtss2si rbx, xmm0
     mov BYTE PTR [r13], bl
+    mov BYTE PTR [rsp + r9 + 256], bl
+    mov BYTE PTR [rsp + r9], 1
 
 .L2end_V1:
     # increment the pixel
@@ -92,6 +112,7 @@ gamma_correct_V1:
     mov rax, -1
     ret
 .Lende_V1:
+    add rsp, 512
     pop rbx
     pop r13
     pop r12
@@ -118,7 +139,7 @@ gamma_correct_V1:
     addps xmm4, xmm2
 
     # check that a+b+c != 0
-    cvtss2si r9, xmm4
+    movq r9, xmm4
     cmp r9, 0
     je .Lerr_V1
 
@@ -134,7 +155,7 @@ gamma_correct_V1:
     # float a+b+c           = xmm4
 
     # iterate over all values
-.L1_V1:
+ .L1_V1:
     # get the color components (movezx to ensure rest of register is 0)
     movzx r9D, BYTE PTR [rdi]
     cvtsi2ss xmm5, r9D
@@ -170,9 +191,9 @@ gamma_correct_V1:
 
     # do the loop
     sub rax, 1 
-    jnc .L1_V1 # if rax was 0 we need to decrement rdx
+    jnc .L1 # if rax was 0 we need to decrement rdx
     sub rdx, 1
-    jnc .L1_V1 # if rdx was 0 we are done
+    jnc .L1 # if rdx was 0 we are done
 
     mov rax, 0
     jmp .Lend_V1

@@ -57,6 +57,10 @@ extern float impl_custom_2_V1(float base, float exponent);
  * */
 extern float impl_custom_2_V2(float base, float exponent);
 
+extern void gamma_correct(const uint8_t *img, size_t width, size_t height,
+                          float a, float b, float c, float gamma,
+                          uint8_t *result);
+
 /**
  * The main implementation. Generates a grayscale .pgm image from the given color image while using the given coefficients and gamma values as filter. 
  * Features:
@@ -73,7 +77,7 @@ extern float impl_custom_2_V2(float base, float exponent);
  * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
  * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
  * */
-extern void gamma_correct(const uint8_t *img, size_t width, size_t height,
+extern void gamma_correct_V1(const uint8_t *img, size_t width, size_t height,
                           float a, float b, float c, float gamma,
                           uint8_t *result);
 
@@ -92,7 +96,7 @@ extern void gamma_correct(const uint8_t *img, size_t width, size_t height,
  * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
  * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
  * */
-extern void gamma_correct_V1(const uint8_t *img, size_t width, size_t height,
+extern void gamma_correct_V2(const uint8_t *img, size_t width, size_t height,
                             float a, float b, float c, float gamma,
                             uint8_t *result); 
 
@@ -110,7 +114,7 @@ extern void gamma_correct_V1(const uint8_t *img, size_t width, size_t height,
  * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
  * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
  * */
-extern void gamma_correct_V2(const uint8_t *img, size_t width, size_t height,
+extern void gamma_correct_V3(const uint8_t *img, size_t width, size_t height,
                             float a, float b, float c, float gamma,
                             uint8_t *result);
 
@@ -129,7 +133,7 @@ extern void gamma_correct_V2(const uint8_t *img, size_t width, size_t height,
  * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
  * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
  * */
-extern void gamma_correct_V3(const uint8_t *img, size_t width, size_t height,
+extern void gamma_correct_V4(const uint8_t *img, size_t width, size_t height,
                             float a, float b, float c, float gamma,
                             uint8_t *result);
 
@@ -147,7 +151,7 @@ extern void gamma_correct_V3(const uint8_t *img, size_t width, size_t height,
  * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
  * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
  * */
-extern void gamma_correct_V4(const uint8_t *img, size_t width, size_t height,
+extern void gamma_correct_V5(const uint8_t *img, size_t width, size_t height,
                             float a, float b, float c, float gamma,
                             uint8_t *result);
 
@@ -164,7 +168,7 @@ extern void gamma_correct_V4(const uint8_t *img, size_t width, size_t height,
  * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
  * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
  */
-extern void gamma_correct_V5(const uint8_t *img, size_t width, size_t height,
+extern void gamma_correct_V6(const uint8_t *img, size_t width, size_t height,
                             float a, float b, float c, float gamma,
                             uint8_t *result);
 
@@ -181,7 +185,7 @@ extern void gamma_correct_V5(const uint8_t *img, size_t width, size_t height,
  * @param gamma How bright / dark the generated image should be. larger numbers cause a darker image.
  * @param result A pointer to the output raster, where every entry is one byte, representing the grayscale. There needs to be space for width * height bytes.
  * */
-extern void gamma_correct_V6(const uint8_t *img, size_t width, size_t height,
+extern void gamma_correct_V7(const uint8_t *img, size_t width, size_t height,
                             float a, float b, float c, float gamma,
                             uint8_t *result);
 
@@ -257,7 +261,7 @@ void print_help(const char advanced) {
   printf("Options:\n");
   printf("-h; --help           | Displays help and examples.\n");
   printf("-o <file>            | The output file location. When this is given, the input file will not be altered.\n");
-  printf("-V <number>          | Chooses which implementation should be used where <number> is 0 or a positive integer smaller than 7. Default is 0.\n");
+  printf("-V <number>          | Chooses which implementation should be used where <number> is 0 or a positive integer smaller than 8. Default is 0.\n");
   printf("-B[<number>]         | Enables benchmarking mode. <number> defines the amount of repetitions and can be omitted, defaulting to 1.\n");
   printf("--coeffs <a>,<b>,<c> | Overrides the default coefficients for the conversion. <a>, <b> and <c> are all floating point numbers.\n");
   printf("--gamma <float>      | Overrides the default gamma value for the conversion. <float> must be 0 or a positive number.\n");
@@ -538,28 +542,28 @@ void do_benchmark(gamma_correct_signature gc, uint8_t *data, size_t width, size_
 void call_function(uint8_t *data, size_t width, size_t height, uint8_t *out) {
   switch (impl_num) {
     case 0 :
-      do_benchmark(gamma_correct, data, width, height, out);
-    break;
-    case 1 :
       do_benchmark(gamma_correct_V1, data, width, height, out);
     break;
-    case 2 :
+    case 1 :
       do_benchmark(gamma_correct_V2, data, width, height, out);
     break;
-    case 3 :
+    case 2 :
       do_benchmark(gamma_correct_V3, data, width, height, out);
     break;
-    case 4 :
+    case 3 :
       do_benchmark(gamma_correct_V4, data, width, height, out);
     break;
-    case 5 :
+    case 4 :
       do_benchmark(gamma_correct_V5, data, width, height, out);
     break;
-    case 6 :
+    case 5 :
       do_benchmark(gamma_correct_V6, data, width, height, out);
     break;
+    case 6 :
+      do_benchmark(gamma_correct_V7, data, width, height, out);
+    break;
     default:
-      fprintf(stderr, "Unknown implementation. Please enter a number between 0 and 6. (was: %d)\n", impl_num);
+      fprintf(stderr, "Unknown implementation. Please enter a number between 0 and 7. (was: %d)\n", impl_num);
       exit(ERR_ARG_INVALID);
   }
 }
@@ -764,7 +768,7 @@ int main(const int argc, char *argv[]) {
 
     case 'V':
       if ((err = prep_impl(optarg))) {
-        fprintf(stderr, "Unknown implementation. Please enter a number between 0 and 6. (was: %s)\n", optarg);
+        fprintf(stderr, "Unknown implementation. Please enter a number between 0 and 7. (was: %s)\n", optarg);
         exit(err);
       }
       break;

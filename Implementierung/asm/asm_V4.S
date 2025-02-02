@@ -61,11 +61,29 @@ gamma_correct_V4:
     mov r12, rax
     mov r13, rcx
 
+    sub rsp, 512
+    mov rax, 0
+.Lzero_out_V4:
+    cmp rax, 32
+    je .Lzero_out_finished_V4
+    mov QWORD PTR [rsp + rax * 8], 0
+    inc rax
+    jmp .Lzero_out_V4
+.Lzero_out_finished_V4:
+    # do actual correction
 .L2_V4:
-
     movzx r9D, BYTE PTR [r13]
     cvtsi2ss xmm0, r9D
+    mov al, BYTE PTR [rsp + r9]
+    cmp al, 0
+    je .Lvalue_not_there_V4
 
+    mov bl, BYTE PTR [rsp + r9 + 256]
+    mov BYTE PTR [r13], bl
+
+    jmp .L2end_V4
+
+.Lvalue_not_there_V4:
     # call pow
     mov rax, 255
     cvtsi2ss xmm5, rax
@@ -77,6 +95,8 @@ gamma_correct_V4:
     mulss xmm0, xmm4
     cvtss2si rbx, xmm0
     mov BYTE PTR [r13], bl
+    mov BYTE PTR [rsp + r9 + 256], bl
+    mov BYTE PTR [rsp + r9], 1
 
 .L2end_V4:
     # increment the pixel
@@ -88,10 +108,11 @@ gamma_correct_V4:
     //sub rdx, 1
     //jnc .l2 # if rdx was 0 we are done
     jmp .Lende_V4
-.Lerror_V4:
+    .Lerror_V4:
     mov rax, -1
     ret
-.Lende_V4:
+    .Lende_V4:
+    add rsp, 512
     pop rbx
     pop r13
     pop r12
@@ -118,7 +139,7 @@ gamma_correct_V4:
     addps xmm4, xmm2
 
     # check that a+b+c != 0
-    cvtss2si r9, xmm4
+    movq r9, xmm4
     cmp r9, 0
     je .Lerr_V4
 

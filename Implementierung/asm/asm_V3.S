@@ -54,68 +54,78 @@ gamma_correct_V3:
     mov rax, rsi
     mul rdx
 
-    push r12
-    push r13
-    push rbx
-
-    mov r12, rax
-    mov r13, rcx
-
-    sub rsp, 512
-    mov rax, 0
-.Lzero_out_V3:
-    cmp rax, 32
-    je .Lzero_out_finished_V3
-    mov QWORD PTR [rsp + rax * 8], 0
-    inc rax
-    jmp .Lzero_out_V3
-.Lzero_out_finished_V3:
     # do actual correction
 .L2_V3:
-    movzx r9D, BYTE PTR [r13]
+    movzx r9D, BYTE PTR [rcx]
     cvtsi2ss xmm0, r9D
-    mov al, BYTE PTR [rsp + r9]
-    cmp al, 0
-    je .Lvalue_not_there_V3
 
-    mov bl, BYTE PTR [rsp + r9 + 256]
-    mov BYTE PTR [r13], bl
+    push rax
+    push rbx
+    push rdi
+    push rsi
+    push rdx
+    push rcx
+    push r12
+    push r13
+    push r14
+    sub rsp, 16         # 
+    movdqu [rsp], xmm0  # push xmm0
+    sub rsp, 16             # 
+    movdqu [rsp], xmm1      # push xmm1 
+    sub rsp, 16         # 
+    movdqu [rsp], xmm2  # push xmm2
+    sub rsp, 16             # 
+    movdqu [rsp], xmm3      # push xmm3
+    sub rsp, 16         # 
+    movdqu [rsp], xmm4  # push xmm4
 
-    jmp .L2end_V3
-
-.Lvalue_not_there_V3:
     # call pow
-    mov rax, 255
-    cvtsi2ss xmm5, rax
+    mov r13, rcx
+    mov r12, 255
+    cvtsi2ss xmm5, r12
     divss xmm0, xmm5
     movsd xmm1, xmm3
-    call asm_impl_custom_2_V1
-    mov rax, 255
-    cvtsi2ss xmm4, rax
+    call asm_impl_custom_2
+    mov r12, 255
+    cvtsi2ss xmm4, r12
     mulss xmm0, xmm4
     cvtss2si rbx, xmm0
     mov BYTE PTR [r13], bl
-    mov BYTE PTR [rsp + r9 + 256], bl
-    mov BYTE PTR [rsp + r9], 1
+
+    movdqu [rsp], xmm4  # pop xmm4
+    add rsp, 16         # 
+    movdqu [rsp], xmm3      # pop xmm3
+    add rsp, 16             # 
+    movdqu [rsp], xmm2  # pop xmm2
+    add rsp, 16         # 
+    movdqu [rsp], xmm1      # pop xmm1 
+    add rsp, 16             # 
+    movdqu [rsp], xmm0  # pop xmm0
+    add rsp, 16         #
+    pop r14
+    pop r13
+    pop r12
+    pop rcx
+    pop rdx
+    pop rsi
+    pop rdi
+    pop rbx
+    pop rax
+
 
 .L2end_V3:
     # increment the pixel
-    add r13, 1 # (each pixel is one byte)
+    add rcx, 1 # (each pixel is one byte)
 
     # do the loop
-    sub r12, 1 
-    jnc .L2_V3
+    sub rax, 1 
+    jnc .L2_V3 # if rax was 0 we need to decrement rdx
     //sub rdx, 1
     //jnc .l2 # if rdx was 0 we are done
     jmp .Lende_V3
-    .Lerror_V3:
+.Lerror_V3:
     mov rax, -1
-    ret
-    .Lende_V3:
-    add rsp, 512
-    pop rbx
-    pop r13
-    pop r12
+.Lende_V3:
     ret
 
 .convert_to_grey_V3:
@@ -139,7 +149,7 @@ gamma_correct_V3:
     addps xmm4, xmm2
 
     # check that a+b+c != 0
-    movq r9, xmm4
+    cvtss2si r9, xmm4
     cmp r9, 0
     je .Lerr_V3
 
@@ -155,7 +165,7 @@ gamma_correct_V3:
     # float a+b+c           = xmm4
 
     # iterate over all values
-    .L1_V3:
+.L1_V3:
     # get the color components (movezx to ensure rest of register is 0)
     movzx r9D, BYTE PTR [rdi]
     cvtsi2ss xmm5, r9D

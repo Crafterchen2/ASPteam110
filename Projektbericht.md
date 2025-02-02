@@ -133,3 +133,11 @@ Zudem wurde das Programm mit GCC 14.2.1 auf Fedora Linux 40 Workstation mit folg
 ```
 
 ## Statements der Gruppenmitglieder
+### Benjamin Decker
+> Ich habe mich bei dem Projekt hauptsächlich um das Rahmenprogramm (frame.c) gekümmert und dass das Projekt den Vorgaben entspricht.
+
+### Sebastian
+> Dein Text
+
+### Alexander
+> Dein Text

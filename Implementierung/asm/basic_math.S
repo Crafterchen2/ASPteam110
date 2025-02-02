@@ -49,7 +49,7 @@ asm_fixed_point_float_sub:
  
 
 // void asm_fixed_point_float_mul(fixed_point_float_representation *first, fixed_point_float_representation *second, fixed_point_float_representation *result);
-// old, slow variant
+// new, fast variant
 asm_fixed_point_float_mul:
     push r12
     push r13
@@ -67,6 +67,11 @@ asm_fixed_point_float_mul:
     mov r13, 0 // Counter
     mov r12, [rbx + 16]
     shr r12, 32
+
+    // Check if all bits are zero
+    cmp r12, 0
+    // If yes, skip loop
+    je .Lfirst_loop_end_V1
 .Lfirst_loop_start:    
     cmp r13, 32
     je .Lfirst_loop_end
@@ -100,6 +105,10 @@ asm_fixed_point_float_mul:
 
     mov r13, 0 // Counter
     mov r12, [rbx + 8]
+    // Check if all bits are zero
+    cmp r12, 0
+    // If yes, skip loop
+    je .Lsecond_loop_end_V1
 .Lsecond_loop_start:    
     cmp r13, 64
     je .Lsecond_loop_end
@@ -134,6 +143,10 @@ asm_fixed_point_float_mul:
 
     mov r13, 0 // Counter
     mov r12, [rbx]
+    // Check if all bits are zero
+    cmp r12, 0
+    // If yes, skip loop
+    je .Lthird_loop_end_V1
 .Lthird_loop_start:    
     cmp r13, 64
     je .Lthird_loop_end
@@ -169,6 +182,10 @@ asm_fixed_point_float_mul:
     mov r13, 0 // Counter
     mov r12, [rbx + 16]
     mov r15, 0b10000000000000000000000000000000 // mask
+    // Check if all bits are zero
+    cmp r12, 0
+    // If yes, skip loop
+    je .Lfourth_loop_end_V1
 .Lfourth_loop_start:    
     cmp r13, 64
     je .Lfourth_loop_end
@@ -205,6 +222,10 @@ asm_fixed_point_float_mul:
     mov r13, 0 // Counter
     mov r12, [rbx + 24]
     mov r15, 0b1000000000000000000000000000000000000000000000000000000000000000 // mask
+    // Check if all bits are zero
+    cmp r12, 0
+    // If yes, skip loop
+    je .Lfifth_loop_end_V1
 .Lfifth_loop_start:    
     cmp r13, 64
     je .Lfifth_loop_end
@@ -240,6 +261,10 @@ asm_fixed_point_float_mul:
     mov r13, 0 // Counter
     mov r12, [rbx + 32]
     mov r15, 0b1000000000000000000000000000000000000000000000000000000000000000 // mask
+    // Check if all bits are zero
+    cmp r12, 0
+    // If yes, skip loop
+    je .Lsixth_loop_end_V1
 .Lsixth_loop_start:    
     cmp r13, 64
     je .Lsixth_loop_end

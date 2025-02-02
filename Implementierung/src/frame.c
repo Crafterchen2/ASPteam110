@@ -617,11 +617,11 @@ int start(char *path) {
     switch (expo_num)
     {
     case 1: // ASM-Haupt
-      benchmark_expo_function(asm_impl_custom_2_V1, 255.0f);
+      benchmark_expo_function(asm_impl_custom_2, 255.0f);
       break;
 
     case 2: // ASM-Slow
-      benchmark_expo_function(asm_impl_custom_2, 255.0f);  
+      benchmark_expo_function(asm_impl_custom_2_V1, 255.0f);  
       break;
 
     case 3: // C-Custom-Base

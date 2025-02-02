@@ -1,7 +1,7 @@
 #include "gamma_correct_c.h"
 #include <math.h>
 
-/* @brief this function takes in a PPM (RGB) to PGM (greyscale) and apply gamma correction
+/* This function takes in a PPM (RGB) to PGM (greyscale) and apply gamma correction
  * @param img source (PPM RGB)
  * @param width width of the source image (in pixel)
  * @param height height of the source image (in pixel)

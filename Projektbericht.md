@@ -29,6 +29,9 @@ Um die Potenz in assembly durchführen zu können, muss sie auf die Grundrechena
 
 ### Zusammenfassung des POW Algorithmus
 
+#### HOW TO UMWANDLUNG
+Im IEEE-754 Standart wird ein Float durch einen Bruchteil zwischen 1 und 2 und einen optionalen Bitshift dieses Bruchteil dargestellt. Zuerst wird der Bruchteil in die Entprechenden Bits in der Festkommazahl kopiert und dannach die Bitshift auf diesen Bits ausgeführt.
+
 Zu Beginn wird die IEEE-754-Gleitkommazahl in eine 320-Bit-Festkommazahl umgewandelt. **WIE?????** Bei dieser Festkommazahl wird zwischen zwei Bits ein Komma festgelegt. Im folgenden Beispiel wird bei einer 5-Bit-Festkommazahl das Komma in der Mitte ( zwischen dem 2. und 1. Bit ) festgelegt.
 
 |Bit Nr.|   4   |   3   |   2   |  ,  |    1     |     0    |

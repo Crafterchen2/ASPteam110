@@ -85,7 +85,7 @@ gamma_correct_V2:
     cvtsi2ss xmm5, r12
     divss xmm0, xmm5
     movsd xmm1, xmm3
-    call asm_impl_custom_2_V1
+    call asm_impl_custom_2
     mov r12, 255
     cvtsi2ss xmm4, r12
     mulss xmm0, xmm4

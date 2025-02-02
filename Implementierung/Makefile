@@ -1,4 +1,4 @@
-inputfile = ../examples/mandrill.ppm
+inputfile = ../Benchmark-Images/262144/262144-4.ppm
 gamma = 1.0
 opt = O2
 benchmarkDir := ../benchmarks
